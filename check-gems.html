@@ -5,28 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>បញ្ជីត្រៀមខ្លួនមុនចូលរៀន - Google Gemini សម្រាប់គ្រូបង្រៀន</title>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="dist/tailwind.css" rel="stylesheet">
     <!-- Google Fonts: Battambang & Kantumruy Pro -->
     <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Battambang', 'sans-serif'],
-                        heading: ['Kantumruy Pro', 'sans-serif'],
-                    },
-                    colors: {
-                        primary: '#6d28d9', // Purple-700
-                        secondary: '#3b82f6', // Blue-500
-                        accent: '#f59e0b', // Amber-500
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         body {
             background-color: #f3f4f6;
@@ -73,7 +56,7 @@
         }
     </style>
 </head>
-<body class="font-sans text-gray-800 antialiased min-h-screen pb-12">
+<body class="font-battambang text-gray-800 antialiased min-h-screen pb-12">
 
     <!-- Header Section -->
     <header class="bg-gradient-to-r from-primary to-secondary text-white py-12 px-4 shadow-lg rounded-b-[2rem] md:rounded-b-[4rem] relative overflow-hidden">
