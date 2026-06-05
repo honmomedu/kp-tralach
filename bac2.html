@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ស្តង់ដារបាក់ឌុប - វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600;700;900&family=Moul&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- បន្ថែម Library សម្រាប់ Scan QR -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    
+    <style>
+        :root { --primary-blue: #1e40af; --khmer-red: #dc2626; }
+        body { font-family: 'Kantumruy Pro', sans-serif; background: #f4f7f6; color: #1e293b; }
+        .moul-font { font-family: 'Moul', serif; }
+        
+        .nav-container { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 50; padding: 10px 20px;}
+        .back-link { display: inline-flex; align-items: center; gap: 5px; color: #475569; font-weight: 600; transition: color 0.3s; font-size: 15px;}
+        .back-link:hover { color: var(--primary-blue); }
+
+        .print-container-wrapper { width: 100%; overflow-x: auto; padding-bottom: 30px;}
+        .print-area { 
+            background: white; 
+            margin: 20px auto; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            position: relative; 
+            width: 210mm; 
+            min-width: 210mm; 
+            min-height: 297mm;
+            padding: 10mm 15mm;
+            box-sizing: border-box;
+        }
+        
+        .student-info-box { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e3a8a; border-left: 4px solid #eab308; padding-left: 12px; margin-bottom: 12px; line-height: 1.8;}
+        .student-info-box span { color: #0f172a; margin-left: 5px; font-weight: 900;}
+
+        .summary-box { display: flex; justify-content: space-between; align-items: stretch; border: 1.5px solid #fde047; border-radius: 8px; padding: 15px 0; margin-bottom: 20px; background: #fefce8;}
+        .summary-item { flex: 1; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 5px;}
+        .summary-item:not(:last-child)::after { content: ""; position: absolute; right: 0; top: 15%; height: 70%; width: 1.5px; background-color: #fde047; }
+        .s-title { font-size: 12px; color: #854d0e; font-weight: 700; margin-bottom: 4px;}
+        .s-value { font-size: 28px; font-weight: 900; color: #ca8a04; line-height: 1; }
+        .s-sub { font-size: 10px; color: #a16207; margin-top: 6px; }
+        
+        .c-table { border-collapse: collapse; width: 100%; font-size: 12px; background: white;}
+        .c-table th { padding: 8px 4px; text-align: center; color: #1e3a8a; border-bottom: 2px solid #cbd5e1; border-top: 2px solid #cbd5e1; font-weight: 900; }
+        .c-table td { padding: 8px 4px; text-align: center; border-bottom: 1px solid #f1f5f9; font-weight: 700;}
+        .col-left { text-align: left !important; padding-left: 12px !important; }
+        
+        .bar-bg { width: 100%; background-color: #e2e8f0; height: 6px; border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; }
+        .bar-fill { height: 100%; border-radius: 3px; transition: width 1s; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+        .signatures-area { display: flex; justify-content: space-between; margin-top: 30px; width: 100%; padding: 0 10px;}
+        
+        .stamp-main { 
+            position: absolute; 
+            top: 40px; 
+            left: 57%; 
+            transform: translate(-50%, -2.5cm); 
+            width: 285px; 
+            opacity: 0.9; 
+            mix-blend-mode: multiply; 
+            pointer-events: none;
+            z-index: 10; 
+        }
+       .sig-main { 
+            position: absolute; 
+            bottom: 30px; 
+            left: calc(50% + 0.5cm); 
+            transform: translateX(-50%); 
+            height: 60px; 
+            mix-blend-mode: multiply; 
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #qr-reader { border-radius: 12px; overflow: hidden; border: none !important; box-shadow: inset 0 2px 10px rgba(0,0,0,0.05); }
+
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body { background: white; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact;}
+            .no-print { display: none !important; }
+            .print-container-wrapper { padding: 0 !important; background: transparent !important; overflow: hidden !important;}
+            .print-area { box-shadow: none !important; margin: 0 !important; border-radius: 0 !important; padding: 10mm 15mm !important; width: 100% !important; min-width: 100% !important; min-height: 297mm !important; page-break-inside: avoid; page-break-after: always; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-container no-print">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="back-link">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                ត្រឡប់ទៅទំព័រដើម
+            </a>
+        </div>
+    </nav>
+
+    <!-- Search Section -->
+    <div id="searchSection" class="max-w-4xl mx-auto my-8 no-print px-4">
+        
+        <div class="text-center mb-6 space-y-2">
+            <h2 class="moul-font text-blue-900 text-xl md:text-2xl mb-2">វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច</h2>
+            <p class="font-bold text-yellow-700 text-sm bg-yellow-50 inline-block px-4 py-1 rounded-full border border-yellow-200 mb-2">ប្រព័ន្ធវាយតម្លៃតាមស្តង់ដារបាក់ឌុប</p>
+        </div>
+
+        <!-- 🌟 ប៊ូតុងមុខងារ -->
+        <div class="flex flex-col sm:flex-row justify-center gap-4 mb-8 px-4">
+            <a href="calculator.html" target="_blank" class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3.5 rounded-xl font-black text-[15px] shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                🧮 សាកល្បងគណនាពិន្ទុគោលដៅ
+            </a>
+            <button onclick="goToGeneralResults()" class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-white text-blue-700 border-2 border-blue-600 px-8 py-3.5 rounded-xl font-black text-[15px] shadow-md hover:bg-blue-50 hover:-translate-y-0.5 transition-all">
+                👁️ មើលលទ្ធផលទូទៅ (១៥មុខ)
+            </button>
+        </div>
+
+        <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-gray-100 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-500 via-yellow-400 to-orange-500"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end bg-slate-50 p-4 md:p-5 rounded-2xl border border-slate-200 mt-2">
+                <div class="md:col-span-4">
+                    <label class="text-xs font-black text-slate-500 mb-2 block uppercase tracking-wider ml-1">១. ខែ/ឆមាស</label>
+                    <select id="monthSelect" class="w-full py-3.5 px-4 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-yellow-400 font-bold text-sm text-slate-700 bg-white shadow-sm cursor-pointer">
+                        <option value="វិច្ឆិកា">វិច្ឆិកា</option><option value="ធ្នូ">ធ្នូ</option><option value="មករា">មករា</option><option value="កុម្ភៈ">កុម្ភៈ</option>
+                        <option value="មីនា">មីនា</option><option value="មេសា">មេសា</option><option value="ឧសភា">ឧសភា</option><option value="មិថុនា">មិថុនា</option>
+                        <option value="ប្រឡងឆមាសទី១">ប្រឡងឆមាសទី១</option><option value="ប្រឡងឆមាសទី២">ប្រឡងឆមាសទី២</option>
+                        <option value="ប្រចាំឆមាសទី១">ប្រចាំឆមាសទី១</option><option value="ប្រចាំឆមាសទី២">ប្រចាំឆមាសទី២</option>
+                        <option value="ប្រចាំឆ្នាំ">ប្រចាំឆ្នាំ</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-5 relative">
+                    <label class="text-xs font-black text-slate-500 mb-2 block uppercase tracking-wider ml-1">២. អត្តលេខ ឬ ឈ្មោះសិស្ស</label>
+                    <input type="text" id="searchInput" class="w-full py-3.5 px-4 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-yellow-400 font-bold text-sm bg-white shadow-sm transition" placeholder="ឧ. 024025026 ឬ ហុន ម៉ុម">
+                    
+                    <!-- ប៊ូតុង Camera Scan កូដ QR -->
+                    <button onclick="toggleScanner()" class="absolute bottom-1 right-1 p-2.5 flex items-center bg-gray-100 hover:bg-yellow-100 text-yellow-600 rounded-lg transition border border-gray-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                    </button>
+                </div>
+
+                <div class="md:col-span-3">
+                    <button onclick="executeSearch()" class="w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white py-3.5 rounded-xl font-black text-[15px] shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                        ស្វែងរកលទ្ធផល
+                    </button>
+                </div>
+            </div>
+
+            <!-- កន្លែងបង្ហាញកាមេរ៉ា -->
+            <div id="qr-reader-container" class="mt-4 hidden animate-fade-in">
+                <div class="flex justify-between items-center mb-2 px-2">
+                    <span class="font-bold text-sm text-yellow-800">📷 ដាក់កាមេរ៉ាចំកូដ QR / Barcode</span>
+                    <button onclick="stopScanner()" class="text-red-500 font-bold text-sm hover:text-red-700 bg-red-50 px-3 py-1 rounded-lg">បិទកាមេរ៉ា ✕</button>
+                </div>
+                <div id="qr-reader" class="w-full mx-auto border-2 border-yellow-200 rounded-xl"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Output Actions -->
+    <div id="t3-actions" class="no-print mt-4 mb-6 hidden flex-col md:flex-row justify-center gap-4 max-w-4xl mx-auto px-4">
+        <button onclick="window.print()" class="w-full md:w-1/2 bg-yellow-600 text-white py-3.5 rounded-xl font-bold shadow-md hover:-translate-y-1 transition flex justify-center items-center gap-2">
+            🖨️ បោះពុម្ព (Print)
+        </button>
+    </div>
+
+    <!-- Results Area -->
+    <div id="results-container" class="print-container-wrapper hidden">
+        <div class="print-area portrait-page">
+            <div id="t3-header"></div>
+            <div id="t3-summaryArea" class="summary-box"></div>
+            <div id="t3-tableArea">
+                <table class="c-table mt-4">
+                    <thead><tr class="bg-slate-50"><th class="w-8 border-r border-slate-200">ល.រ</th><th class="col-left border-r border-slate-200">មុខវិជ្ជា (គោល)</th><th class="w-20 border-r border-slate-200">អតិបរមា</th><th class="w-24 border-r border-slate-200">ពិន្ទុទទួលបាន</th><th class="w-32 border-r border-slate-200">ភាគរយ</th><th class="w-16">និទ្ទេស</th></tr></thead>
+                    <tbody id="t3-tableBody"></tbody>
+                </table>
+            </div>
+            <div class="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600 leading-relaxed font-bold">
+                <span class="text-red-600 moul-font text-[12px]">*សម្គាល់ការគណនា៖</span><br>
+                - មុខវិជ្ជាគោលទាំង ៦ បូកបញ្ចូលគ្នាជាពិន្ទុដើម។<br>
+                - <span class="text-emerald-700">ភាសាអង់គ្លេស ជាមុខវិជ្ជាពិន្ទុបន្ថែម (លើកទឹកចិត្ត) តិចជាងឬស្មើ ២៥=០, ចាប់ពី ២៦ ឡើងយកពិន្ទុដកនឹង ២៥។</span><br>
+                - និទ្ទេសរួមត្រូវបានគណនាផ្អែកលើពិន្ទុសរុបធៀបនឹងអតិបរមា ដោយធ្វើការបង្គត់ចុះ (Floor)។<br>
+                - សម្រាប់ព័ត៌មានលម្អិតពីរបបពិន្ទុ សូម <a href="reference.html" target="_blank" class="text-blue-600 underline">ចុចទីនេះ ដើម្បីមើលតារាងកម្រិតពិន្ទុយោង</a>។
+            </div>
+            <div id="t3-signatures"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center hidden z-[100]">
+        <div class="text-center bg-white p-8 rounded-3xl shadow-2xl">
+            <div class="w-12 h-12 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="font-black text-yellow-700 text-lg">កំពុងគណនា...</p>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://bcezphbxnimyhtylkvrx.supabase.co"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjZXpwaGJ4bmlteWh0eWxrdnJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTA2ODYsImV4cCI6MjA4ODQ2NjY4Nn0.lFzwMvdmyRXfWq1ZbJVoM6EwkLeJXXuoVGoHGjukRQc"; 
+        const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
+        
+        const PRINCIPAL_STAMP_URL = "1P24BE_WO6qM2wnaBvusbPF-NGhLk3yne"; 
+        const dbMap = { "ភាសាខ្មែរ":"khmer", "សីលធម៌ពលរដ្ឋ":"morality", "ប្រវត្តិវិទ្យា":"history", "ភូមិវិទ្យា":"geography", "គណិតវិទ្យា":"math", "រូបវិទ្យា":"physics", "គីមីវិទ្យា":"chemistry", "ជីវវិទ្យា":"biology", "ផែនដីវិទ្យា":"earth_science", "ភាសាអង់គ្លេស":"english" };
+
+        let configMap = {}; let teacherMap = {};
+        
+        // អថេរសម្រាប់ Scanner និងកត់ចំណាំការ Scan អូតូ
+        let html5QrcodeScanner = null;
+        let isAutoScan = false;
+
+        const cleanKey = (str) => {
+            if(!str) return "";
+            let s = String(str).trim();
+            s = s.replace(/ថ្នាក់ទី|ថ្នាក់|ទី/g, ''); 
+            s = s.replace(/[០-៩]/g, d => "0123456789"["០១២៣៤៥៦៧៨៩".indexOf(d)]);
+            s = s.replace(/[\s\-_]/g, '').toUpperCase();
+            const kmToEn = { 'ក':'A', 'ខ':'B', 'គ':'C', 'ឃ':'D', 'ង':'E', 'ច':'F', 'ឆ':'G', 'ជ':'H', 'ឈ':'I', 'ញ':'J', 'ដ':'K', 'ឋ':'L', 'ឌ':'M', 'ឍ':'N', 'ណ':'O' };
+            for (let k in kmToEn) { s = s.replace(new RegExp(k, 'g'), kmToEn[k]); }
+            return s;
+        };
+
+        const getDriveImgUrl = (urlOrId) => {
+            if(!urlOrId) return '';
+            if (!urlOrId.includes('http')) return `https://lh3.googleusercontent.com/d/${urlOrId}`;
+            let idMatch = urlOrId.match(/(?:id=|file\/d\/)([\w-]+)/);
+            if(idMatch) return `https://lh3.googleusercontent.com/d/${idMatch[1]}`;
+            return urlOrId;
+        };
+
+        const cleanNum = (val) => isNaN(parseFloat(String(val).replace(/[០-៩]/g, d => "0123456789"["០១២៣៤៥៦៧៨៩".indexOf(d)]))) ? NaN : parseFloat(String(val).replace(/[០-៩]/g, d => "0123456789"["០១២៣៤៥៦៧៨៩".indexOf(d)]));
+        const getGrd = (p) => { let x=Math.floor(p); return x>=90?'A':x>=80?'B':x>=70?'C':x>=60?'D':x>=50?'E':'F'; };
+        const getBarCol = (pct) => pct>=90?'#059669':pct>=80?'#2563eb':pct>=70?'#d97706':pct>=60?'#7c3aed':pct>=50?'#db2777':'#ef4444';
+        const getGrdCol = (g) => g==='A'?'text-red-600':g==='B'?'text-pink-600':g==='C'?'text-orange-600':g==='D'?'text-green-600':g==='E'?'text-blue-600':'text-slate-800';
+
+        function showLoading() { document.getElementById('loadingOverlay').classList.remove('hidden'); }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById("searchInput");
+            if(input) {
+                input.addEventListener("keypress", function(event) {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        executeSearch();
+                    }
+                });
+            }
+            
+            // 🌟 ចាប់យក QR Data ពី URL (បើមាន)
+            const urlParams = new URLSearchParams(window.location.search);
+            let qrData = urlParams.get('qr');
+
+            if (qrData) {
+                try {
+                    const decodedString = atob(qrData);
+                    const data = JSON.parse(decodedString);
+
+                    if(data.id) {
+                        document.getElementById('searchInput').value = data.id;
+                        isAutoScan = true;
+                        showLoading();
+                        
+                        // រង់ចាំទាញ Config សាលារួច សឹមដំណើរការស្វែងរក
+                        fetchInitialData().then(() => {
+                            setTimeout(() => executeSearch(), 300);
+                        });
+                        return; // មិនឲ្យដំណើរការកូដខាងក្រោម
+                    }
+                } catch (e) {
+                    console.error("កំហុសក្នុងការអានទិន្នន័យ QR", e);
+                }
+            }
+
+            // បើគ្មាន QR ដំណើរការធម្មតា
+            fetchInitialData().then(() => {
+                let sid = urlParams.get('id') || localStorage.getItem('kpt_last_search_id');
+                let smonth = urlParams.get('month') || localStorage.getItem('kpt_last_search_month');
+                if (sid) { 
+                    document.getElementById('searchInput').value = sid; 
+                    if(smonth) document.getElementById('monthSelect').value = smonth; 
+                    executeSearch(); 
+                }
+            });
+        });
+
+        // 🌟 មុខងារ Scanner ថ្មី
+        function toggleScanner() { 
+            const container = document.getElementById('qr-reader-container'); 
+            if (container.classList.contains('hidden')) { 
+                container.classList.remove('hidden'); 
+                html5QrcodeScanner = new Html5QrcodeScanner("qr-reader", { fps: 10, qrbox: {width: 250, height: 250} }, false); 
+                html5QrcodeScanner.render(onScanSuccess, (err) => {}); 
+            } else { 
+                stopScanner(); 
+            } 
+        }
+
+        function stopScanner() { 
+            if (html5QrcodeScanner) { 
+                html5QrcodeScanner.clear(); 
+                document.getElementById('qr-reader-container').classList.add('hidden'); 
+            } 
+        }
+
+        function onScanSuccess(decodedText) { 
+            try {
+                let payload = decodedText.includes('?qr=') ? decodedText.split('?qr=')[1] : decodedText;
+                const data = JSON.parse(atob(payload));
+
+                if(data.id) {
+                    document.getElementById('searchInput').value = data.id;
+                    isAutoScan = true;
+                    stopScanner();
+                    executeSearch();
+                } else {
+                    throw new Error("Invalid format");
+                }
+            } catch(e) {
+                // បើស្កេនប៉ះអត្តលេខធម្មតា
+                document.getElementById('searchInput').value = decodedText;
+                stopScanner();
+                executeSearch();
+            }
+        }
+
+        async function supaFetch(endpoint) {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, { headers });
+            if (!res.ok) throw new Error("Network Error");
+            return await res.json();
+        }
+
+        async function fetchInitialData() {
+            try {
+                let confRes = await supaFetch(`config_max_scores?select=*`);
+                confRes.forEach(c => { if(c.grade_level) configMap[cleanKey(c.grade_level)] = c; });
+
+                let teachRes = await supaFetch(`teacher_info?select=*`);
+                teachRes.forEach(t => { 
+                    if(t.homeroom_class) {
+                        teacherMap[cleanKey(t.homeroom_class)] = { name: t.teacher_name || 'មិនមានឈ្មោះ', sign: getDriveImgUrl(t.signature_link) }; 
+                    }
+                });
+            } catch(e) { console.error("Init Error", e); }
+        }
+
+        async function ensureConfigLoaded() {
+            if (Object.keys(configMap).length === 0 || Object.keys(teacherMap).length === 0) {
+                await fetchInitialData();
+            }
+        }
+
+        // 🌟 កែប្រែមុខងារបញ្ជូនទៅទំព័រ student.html ឲ្យយក QR code ទៅជាមួយ
+        function goToGeneralResults() {
+            let id = document.getElementById('searchInput').value.trim();
+            let month = document.getElementById('monthSelect').value;
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            let qrData = urlParams.get('qr');
+            
+            // បើមានភ្ជាប់មកជាមួយកូដ QR ពីដំបូង បញ្ជូនវាទៅវិញ ដើម្បីឲ្យវាឆ្លង Captcha ងាយស្រួល
+            if(qrData) {
+                window.location.href = `student.html?qr=${qrData}&month=${month}`;
+            } else {
+                window.location.href = `student.html?id=${id}&month=${month}`;
+            }
+        }
+
+        function buildPrintHeader(title) {
+            return `
+                <div style="width: 100%; position: relative; height: 60px; margin-bottom: 10px;">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; text-align: center;">
+                        <h2 class="moul-font" style="font-size: 14px; color: #1e3a8a; margin-bottom: 4px;">ព្រះរាជាណាចក្រកម្ពុជា</h2>
+                        <h2 class="moul-font" style="font-size: 14px; color: #1e3a8a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</h2>
+                    </div>
+                    <div style="position: absolute; top: 20px; left: 0; text-align: left; font-size: 11px; font-weight: 700; color: #1e3a8a; line-height: 1.6;">
+                        <p>មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តកំពង់ឆ្នាំង</p>
+                        <p>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកកំពង់ត្រឡាច</p>
+                        <p>វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច</p>
+                    </div>
+                </div>
+                <h1 class="moul-font text-red-600 text-center" style="font-size: 17px; margin: 15px 0 10px 0;">${title}</h1>
+            `;
+        }
+
+        function getStampHTML(dateSolar, dateLunar, tInfo) {
+            let pImgUrl = getDriveImgUrl(PRINCIPAL_STAMP_URL);
+            let pImg = pImgUrl ? `<img src="${pImgUrl}" style="position: absolute; top: -0.7cm; left: calc(50% + 1.0cm); transform: translateX(-50%); width: 285px; max-width: none; max-height: none; mix-blend-mode: multiply; pointer-events: none; z-index: 10;" onerror="this.style.display='none'">` : '';
+            
+            let tImg = tInfo.sign ? `<img src="${tInfo.sign}" style="max-height: 65px; max-width: 150px; mix-blend-mode: multiply; object-fit: contain; pointer-events: none;" onerror="this.style.display='none'">` : '';
+            
+            return `
+            <div style="display: flex; justify-content: space-between; width: 100%; margin-top: 25px; padding: 0 10px;">
+                <!-- ផ្នែកនាយកសាលា -->
+                <div style="text-align: center; width: 250px; position: relative; min-height: 130px;">
+                    <p style="font-weight: bold; font-size: 12px; margin-bottom: 5px;">បានឃើញ និងឯកភាព</p>
+                    <p class="moul-font" style="font-size: 12px; color: #1e3a8a;">នាយកសាលា</p>
+                    ${pImg}
+                </div>
+                <!-- ផ្នែកគ្រូបន្ទុកថ្នាក់ -->
+                <div style="text-align: center; width: 250px; display: flex; flex-direction: column; align-items: center;">
+                    <p style="font-weight: bold; font-size: 11px; color: #4b5563; margin-bottom: 2px;">${dateLunar || 'ថ្ងៃ.......................................................'}</p>
+                    <p style="font-weight: bold; font-size: 11px; color: #4b5563; margin-bottom: 12px;">${dateSolar || 'កំពង់ត្រឡាច, ថ្ងៃទី.......ខែ.......ឆ្នាំ២០២...'}</p>
+                    <p class="moul-font" style="font-size: 12px; color: #1e3a8a; margin-bottom: 5px;">គ្រូបន្ទុកថ្នាក់</p>
+                    <div style="height: 65px; display: flex; align-items: center; justify-content: center; margin-bottom: 5px; margin-left: 15px;">
+                        ${tImg}
+                    </div>
+                    <p class="moul-font" style="font-size: 12px; color: #1e3a8a; margin: 0;">${tInfo.name}</p>
+                </div>
+            </div>`;
+        }
+
+        async function executeSearch() {
+            let q = document.getElementById('searchInput').value.trim();
+            let period = document.getElementById('monthSelect').value;
+            
+            if(!q) return Swal.fire('បញ្ជាក់', 'សូមបញ្ចូលអត្តលេខ ឬឈ្មោះសិស្សជាមុនសិន!', 'warning');
+            
+            isAutoScan = false; // Reset ក្រោយពេលស្វែងរករួចរាល់
+            localStorage.setItem('kpt_last_search_id', q);
+            localStorage.setItem('kpt_last_search_month', period);
+            showLoading();
+            
+            await ensureConfigLoaded();
+
+            let table = period.includes("ប្រចាំឆមាស") ? "semester_scores" : (period === "ប្រចាំឆ្នាំ" ? "annual_scores" : "student_scores");
+            let pCol = period.includes("ប្រចាំឆមាស") ? "semester_name" : (period === "ប្រចាំឆ្នាំ" ? "academic_year" : "month_name");
+            let reqPeriod = period === "ប្រចាំឆ្នាំ" ? new Date().getFullYear().toString() : period;
+
+            try {
+                let data = await supaFetch(`${table}?${pCol}=eq.${encodeURIComponent(reqPeriod)}&or=(student_id.eq.${encodeURIComponent(q)},student_name.ilike.%25${encodeURIComponent(q)}%25)&limit=1`);
+                
+                if(!data || data.length === 0) {
+                    hideLoading(); return Swal.fire('រកមិនឃើញ!', `មិនមានទិន្នន័យរបស់សិស្ស [${q}] សម្រាប់ ${period} ទេ!`, 'error');
+                }
+
+                let sRaw = data[0];
+                let sGrade = String(sRaw.grade).trim();
+                let targetKey = cleanKey(sGrade);
+                let gradeNumOnly = targetKey.replace(/[^0-9]/g, ''); 
+                
+                let isUpper = targetKey.includes("11") || targetKey.includes("12");
+                if (!isUpper) {
+                    hideLoading(); 
+                    return Swal.fire('បដិសេធ', 'ទំព័រនេះសម្រាប់តែគណនាស្តង់ដារបាក់ឌុបថ្នាក់ទី១១ និង ១២ ប៉ុណ្ណោះ។ សូមត្រលប់ទៅទំព័រ "លទ្ធផលទូទៅ"។', 'info');
+                }
+
+                let gConf = configMap[targetKey] || configMap[gradeNumOnly] || {};
+                let tInfo = teacherMap[targetKey] || teacherMap[gradeNumOnly] || {name:'មិនទាន់មានឈ្មោះ', sign:''};
+                let track = gConf.class_type || "";
+
+                let dynamicTitle = "";
+                if (period.includes("ប្រឡងឆមាសទី១")) { dynamicTitle = "លទ្ធផលសិក្សាតាមស្តង់ដារបាក់ឌុប (ប្រឡងឆមាសលើកទី១)"; } 
+                else if (period.includes("ប្រឡងឆមាសទី២")) { dynamicTitle = "លទ្ធផលសិក្សាតាមស្តង់ដារបាក់ឌុប (ប្រឡងឆមាសលើកទី២)"; } 
+                else if (period.includes("ប្រចាំឆមាសទី១")) { dynamicTitle = "លទ្ធផលសិក្សាតាមស្តង់ដារបាក់ឌុប (ប្រចាំឆមាសទី១)"; } 
+                else if (period.includes("ប្រចាំឆមាសទី២")) { dynamicTitle = "លទ្ធផលសិក្សាតាមស្តង់ដារបាក់ឌុប (ប្រចាំឆមាសទី២)"; } 
+                else if (period.includes("ប្រចាំឆ្នាំ")) { dynamicTitle = "លទ្ធផលសិក្សាតាមស្តង់ដារបាក់ឌុប (ប្រចាំឆ្នាំ)"; } 
+                else { dynamicTitle = `លទ្ធផលសិក្សាតាមស្តង់ដារបាក់ឌុប (ប្រចាំខែ ${period})`; }
+
+                let trackName = track.includes("SC") ? "ថ្នាក់វិទ្យាសាស្ត្រ" : (track.includes("SS") ? "ថ្នាក់វិទ្យាសាស្ត្រសង្គម" : "ថ្នាក់ចំណេះទូទៅ");
+
+                document.getElementById('t3-header').innerHTML = buildPrintHeader(`${dynamicTitle}<br><span style="font-size:13px; color:#ca8a04; margin-top:5px; display:block;">(${trackName})</span>`);
+                document.getElementById('t3-header').innerHTML += `
+                    <div class="student-info-box" style="border-left-color:#eab308; background: linear-gradient(90deg, #fefce8 0%, transparent 100%);">
+                        <div>
+                            <p>គោត្តនាម-នាម ៖ <span class="moul-font text-blue-800" style="font-size: 14px;">${sRaw.student_name}</span></p>
+                            <p>ថ្ងៃខែឆ្នាំកំណើត ៖ <span>${sRaw.dob || '...'}</span></p>
+                            <p>អត្តលេខ ៖ <span>${sRaw.student_id}</span></p>
+                        </div>
+                        <div style="text-align:right;">
+                            <p>ភេទ ៖ <span>${sRaw.gender}</span></p>
+                            <p>ថ្នាក់ទី ៖ <span>${sGrade}</span></p>
+                            <p>ឆ្នាំសិក្សា ៖ <span>២០២៥-២០២៦</span></p>
+                        </div>
+                    </div>`;
+
+                let cSubjs = track.includes("SC") ?["ភាសាខ្មែរ","គណិតវិទ្យា","រូបវិទ្យា","គីមីវិទ្យា","ជីវវិទ្យា","ប្រវត្តិវិទ្យា"] :["ភាសាខ្មែរ","គណិតវិទ្យា","សីលធម៌ពលរដ្ឋ","ប្រវត្តិវិទ្យា","ភូមិវិទ្យា","ផែនដីវិទ្យា"];
+                
+                let bTotal = 0; let bMax = 0; let vC = 0; let trRows = ""; let ixx=1;
+                cSubjs.forEach(sub => {
+                    let dbKey = dbMap[sub];
+                    let raw = String(sRaw[dbKey]||"").trim(); 
+                    let ms = 50; if(gConf[dbKey]) ms = cleanNum(gConf[dbKey]);
+
+                    if(isNaN(cleanNum(raw)) || raw.toUpperCase()==="ABS" || raw==="ម.ថ" || !raw) {
+                        trRows += `<tr style="border-bottom: 1px solid #e2e8f0;"><td>${ixx++}</td><td class="col-left" style="font-weight: bold; color: #1e293b;">${sub}</td><td>${ms}</td><td style="color: #ef4444; font-weight: bold;">${raw||'ម.ថ'}</td><td colspan="2">-</td></tr>`;
+                    } else {
+                        let sc = cleanNum(raw); bTotal+=sc; bMax+=ms; vC++; 
+                        let pct = Math.min((sc/ms)*100,100); let g = getGrd(pct);
+                        trRows += `<tr style="border-bottom: 1px solid #e2e8f0;"><td>${ixx++}</td><td class="col-left" style="font-weight: bold; color: #1e293b;">${sub}</td><td>${ms}</td><td style="color: #1d4ed8; font-weight: bold; font-size: 13px;">${sc}</td><td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${getBarCol(pct)}"></div></div></td><td style="font-weight: bold; font-size: 13px;" class="${getGrdCol(g)}">${g}</td></tr>`;
+                    }
+                });
+                
+                let engRaw = sRaw[dbMap["ភាសាអង់គ្លេស"]];
+                let eng = cleanNum(engRaw); let engBonus = 0; let finalGrd = "F";
+                if(!isNaN(eng)) {
+                    if(eng>=26) { engBonus = eng-25; bTotal+=engBonus; }
+                    let g = getGrd((eng/50)*100);
+                    trRows += `<tr style="background-color: #f0fdfa; font-style: italic;"><td>${ixx++}</td><td class="col-left" style="color: #047857; font-weight: bold;">ភាសាអង់គ្លេស (Bonus)</td><td style="color: #065f46;">50</td><td style="color: #047857; font-weight: bold; font-size: 13px;">${eng} <span style="font-size: 9px; color:#10b981;">(+${engBonus})</span></td><td style="color: #047857; font-size: 10px; font-weight:bold;">ពិន្ទុលើកទឹកចិត្ត</td><td style="font-weight: bold; font-size: 13px;" class="${getGrdCol(g)}">${g}</td></tr>`;
+                }
+
+                if(vC > 0) finalGrd = getGrd(Math.floor(bMax > 0 ? (bTotal/bMax)*100 : 0)); 
+
+                document.getElementById('t3-tableBody').innerHTML = trRows;
+                document.getElementById('t3-summaryArea').innerHTML = `
+                    <div class="summary-item"><p class="s-title">ពិន្ទុសរុប</p><p class="s-value" style="font-size: 28px;">${vC>0 ? bTotal.toFixed(2).replace(/\.00$/,'') : 0}</p><p class="s-sub font-bold">លើអតិបរមា ${bMax}</p></div>
+                    <div class="summary-item"><p class="s-title">និទ្ទេសរួម</p><p class="s-value ${getGrdCol(finalGrd)}" style="font-size: 32px;">${finalGrd}</p><p class="s-sub font-bold">(គិតលើរបបបង្គត់ចុះ)</p></div>`;
+                
+                document.getElementById('t3-signatures').innerHTML = getStampHTML(sRaw.date_solar, sRaw.date_lunar, tInfo);
+                
+                document.getElementById('results-container').classList.remove('hidden');
+                document.getElementById('t3-actions').classList.remove('hidden');
+                hideLoading();
+            } catch (e) { hideLoading(); Swal.fire('បរាជ័យ!', e.message, 'error'); }
+        }
+    </script>
+</body>
+</html>
