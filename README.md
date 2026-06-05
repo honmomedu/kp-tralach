@@ -43,7 +43,17 @@ npm run build
 > **សំខាន់៖** បន្ទាប់ពីបន្ថែម/កែ class Tailwind ថ្មីក្នុង HTML ត្រូវ run `npm run build` ឡើងវិញ មុននឹង deploy។
 > ពណ៌ និង font កំណត់ក្នុង [`tailwind.config.js`](tailwind.config.js) (`main-blue`, `main-red`, `font-moul`, `font-battambang`…)។
 
-## Deploy — GitHub Pages
+## Deploy — Vercel (មេ)
+
+គម្រោងភ្ជាប់ទៅ Vercel តាមរយៈ GitHub។ ការកំណត់នៅក្នុង [`vercel.json`](vercel.json)៖ Vercel run `npm run build` (rebuild `dist/tailwind.css`) រួច serve ឯកសារ static ពី root។ រាល់ការ `git push` ទៅ `main` នឹង deploy ស្វ័យប្រវត្តិ។
+
+```bash
+git add -A
+git commit -m "..."
+git push          # Vercel deploy ស្វ័យប្រវត្តិ
+```
+
+## Deploy — GitHub Pages (ជម្រើស)
 
 គេហទំព័រនេះ deploy លើ GitHub Pages (មាន `.nojekyll`)។ ដោយសារ `dist/tailwind.css` ត្រូវ commit ចូល repo, GitHub Pages serve វាដោយផ្ទាល់ ដោយមិនត្រូវការ build step លើ server ទេ។
 
