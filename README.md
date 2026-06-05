@@ -41,7 +41,7 @@ npm run build
 ```
 
 > **សំខាន់៖** បន្ទាប់ពីបន្ថែម/កែ class Tailwind ថ្មីក្នុង HTML ត្រូវ run `npm run build` ឡើងវិញ មុននឹង deploy។
-> ពណ៌ និង font កំណត់ក្នុង [`tailwind.config.js`](tailwind.config.js) (`main-blue`, `main-red`, `primary`, `font-moul`, `font-battambang`…)។
+> ពណ៌ និង font កំណត់ក្នុង [`tailwind.config.js`](tailwind.config.js) (`main-blue`, `main-red`, `font-moul`, `font-battambang`…)។
 
 ## Deploy — GitHub Pages
 
