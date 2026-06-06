@@ -8,6 +8,8 @@
     <link href="dist/tailwind.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Kantumruy+Pro:wght@300;400;600;700;900&family=Moul&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin-auth.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -132,7 +134,10 @@
                     <span class="text-2xl">📋</span>
                     <h1 class="font-bold text-lg text-blue-900 moul-font">តារាងចំណាត់ថ្នាក់ (Admin Print)</h1>
                 </div>
-                <span class="font-bold text-red-600 bg-red-50 px-4 py-1.5 rounded-full text-xs border border-red-200">🔒 Admin Mode</span>
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-red-600 bg-red-50 px-4 py-1.5 rounded-full text-xs border border-red-200">🔒 Admin Mode</span>
+                    <button onclick="AdminAuth.logout()" class="font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 px-4 py-1.5 rounded-full text-xs border border-gray-300 transition">ចាកចេញ</button>
+                </div>
             </div>
         </nav>
 
@@ -228,25 +233,12 @@
     </div>
 
     <script>
-        // 🌟 Security Prompt
+        // 🔒 ចូលរដ្ឋបាលដោយ Supabase Auth (ជំនួសពាក្យសម្ងាត់ hardcode)
         document.addEventListener("DOMContentLoaded", () => {
-            Swal.fire({
-                title: '🔒 ផ្ទាំងរដ្ឋបាល',
-                input: 'password',
-                inputPlaceholder: 'បញ្ចូលពាក្យសម្ងាត់...',
-                allowOutsideClick: false, allowEscapeKey: false,
-                confirmButtonText: 'ចូល',
-                confirmButtonColor: '#2563eb',
-                preConfirm: (pwd) => {
-                    if (pwd !== 'H@nm@m64') { Swal.showValidationMessage('ពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ!'); }
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    document.getElementById('main-ui').style.display = 'block';
-                    fetchInitialData(); 
-                    updatePrintStyles(); 
-                }
-            });
+            AdminAuth.protect({ onReady: () => {
+                fetchInitialData();
+                updatePrintStyles();
+            }});
         });
 
         const SUPABASE_URL = "https://bcezphbxnimyhtylkvrx.supabase.co"; 
@@ -254,7 +246,7 @@
         const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
         
         const PRINCIPAL_STAMP_URL = "1P24BE_WO6qM2wnaBvusbPF-NGhLk3yne"; 
-        const SCHOOL_LOGO_URL = "https://i.ibb.co/XZ1mpn5R/Logo-04.png";
+        const SCHOOL_LOGO_URL = "assets/logo.png";
 
         const SUBJECTS_15 =["ភាសាខ្មែរ", "សីលធម៌ពលរដ្ឋ", "ប្រវត្តិវិទ្យា", "ភូមិវិទ្យា", "គណិតវិទ្យា", "រូបវិទ្យា", "គីមីវិទ្យា", "ជីវវិទ្យា", "ផែនដីវិទ្យា", "ភាសាអង់គ្លេស", "កីឡា", "កសិកម្ម", "បច្ចេកវិទ្យា", "បំណិន", "សុខភាព"];
         

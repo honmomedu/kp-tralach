@@ -88,7 +88,7 @@
             <!-- Brand -->
             <a href="index.html" class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 bg-white rounded-full p-0.5 border border-gold-400/60 shadow-sm flex-shrink-0">
-                    <img id="mobile-logo" src="https://i.ibb.co/XZ1mpn5R/Logo-04.png" alt="Logo" class="w-full h-full object-contain rounded-full">
+                    <img id="mobile-logo" src="assets/logo.png" alt="Logo" class="w-full h-full object-contain rounded-full">
                 </div>
                 <span id="mobile-school-name" class="moul-font text-[#0d1f4d] text-[13px] sm:text-[15px] leading-tight truncate max-w-[180px] sm:max-w-none">វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច</span>
             </a>
@@ -120,7 +120,7 @@
 
     <!-- 🏛️ Hero identity -->
     <header class="relative overflow-hidden">
-        <img src="https://i.ibb.co/n8fZ33D6/photo-2025-12-25-15-56-18.jpg" alt="" class="absolute inset-0 w-full h-full object-cover">
+        <img src="assets/hero-bg.jpg" alt="" class="absolute inset-0 w-full h-full object-cover">
         <div class="absolute inset-0 hero-overlay"></div>
         <div class="absolute inset-0 hero-pattern opacity-60"></div>
         <!-- floating glows -->
@@ -129,7 +129,7 @@
 
         <div class="relative max-w-7xl mx-auto px-4 py-14 md:py-20 lg:py-24 flex flex-col items-center text-center">
             <div class="w-24 h-24 lg:w-28 lg:h-28 bg-white rounded-full p-1.5 crest-ring animate-float-slow mb-6">
-                <img id="desktop-logo" src="https://i.ibb.co/XZ1mpn5R/Logo-04.png" alt="Logo" class="w-full h-full object-contain rounded-full">
+                <img id="desktop-logo" src="assets/logo.png" alt="Logo" class="w-full h-full object-contain rounded-full">
             </div>
 
             <span class="section-eyebrow text-gold-light font-bold text-[12px] md:text-sm uppercase mb-3 inline-flex items-center gap-2">
@@ -356,10 +356,14 @@
                             document.getElementById('mobile-school-name').textContent = sd.school_name;
                             document.getElementById('page-title').textContent = `${sd.school_name} - ទំព័រដើម`;
                         }
+                        // Logo default = local file (assets/logo.png). Override only for a
+                        // Google-Drive custom logo; ignore external links so we never hot-link.
                         if(sd.school_logo_url) {
                             let logoUrl = getDriveImgUrl(sd.school_logo_url);
-                            document.getElementById('desktop-logo').src = logoUrl;
-                            document.getElementById('mobile-logo').src = logoUrl;
+                            if (logoUrl.includes('googleusercontent.com')) {
+                                document.getElementById('desktop-logo').src = logoUrl;
+                                document.getElementById('mobile-logo').src = logoUrl;
+                            }
                         }
                     }
                 }

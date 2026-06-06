@@ -102,7 +102,7 @@
             <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600"></div>
             
             <div class="text-center mb-6 mt-2 flex flex-col items-center">
-                <img id="display-school-logo" src="" alt="School Logo" class="h-20 mb-3 hidden">
+                <img id="display-school-logo" src="assets/logo.png" alt="School Logo" class="h-20 mb-3">
                 <h2 id="display-school-name" class="moul-font text-blue-900 text-xl md:text-2xl mb-2">កំពុងទាញទិន្នន័យសាលា...</h2>
                 <p class="font-bold text-gray-500 text-sm">ប្រព័ន្ធស្វែងរកលទ្ធផលសិក្សាសិស្ស (សុវត្ថិភាពខ្ពស់)</p>
             </div>
@@ -345,10 +345,13 @@
                     mySchoolData = { ...mySchoolData, ...schoolRes[0] };
                     document.getElementById('page-title').innerText = `លទ្ធផលសិក្សាទូទៅ - ${mySchoolData.school_name}`;
                     document.getElementById('display-school-name').innerText = mySchoolData.school_name;
+                    // Logo default = local file (assets/logo.png, already shown). Override
+                    // only for a Google-Drive custom logo; ignore external links.
                     if(mySchoolData.school_logo_url) {
-                        let logoImg = document.getElementById('display-school-logo');
-                        logoImg.src = getDriveImgUrl(mySchoolData.school_logo_url);
-                        logoImg.classList.remove('hidden');
+                        let logoUrl = getDriveImgUrl(mySchoolData.school_logo_url);
+                        if (logoUrl.includes('googleusercontent.com')) {
+                            document.getElementById('display-school-logo').src = logoUrl;
+                        }
                     }
                 }
                 let confRes = await supaFetch(`config_max_scores?select=*`);

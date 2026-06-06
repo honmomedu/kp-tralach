@@ -8,6 +8,8 @@
     <link href="dist/tailwind.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@300;400;600;700;900&family=Moul&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin-auth.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -59,8 +61,8 @@
         .bg-pattern { background-color: #ffffff; background-image: radial-gradient(rgba(217, 119, 6, 0.08) 1.5px, transparent 1.5px); background-size: 25px 25px; }
 
         /* 🏅 Certificate Landscape */
-        .cert-landscape { background: #ffffff; border: 10px solid transparent; border-image: url('https://img.freepik.com/premium-vector/gold-border-frame-luxury-vintage-corner_422344-1144.jpg') 30 stretch; outline: 2px solid #ca8a04; outline-offset: -12px; position: relative; padding: 40px; }
-        .cert-landscape::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/MoEYS_Cambodia_Logo.svg/1024px-MoEYS_Cambodia_Logo.svg.png'); background-size: 35%; background-position: center; background-repeat: no-repeat; opacity: 0.05; z-index: 1; }
+        .cert-landscape { background: #ffffff; border: 10px solid transparent; border-image: url('assets/cert-border.jpg') 30 stretch; outline: 2px solid #ca8a04; outline-offset: -12px; position: relative; padding: 40px; }
+        .cert-landscape::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: url('assets/moeys-logo.svg'); background-size: 35%; background-position: center; background-repeat: no-repeat; opacity: 0.05; z-index: 1; }
 
         /* ✍️ Signatures */
         .signatures-area { display: flex; justify-content: space-between; margin-top: 20px; width: 100%; padding: 0 20px; position: relative; z-index: 50;}
@@ -95,7 +97,10 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                 ទំព័រដើម
             </a>
-            <span class="font-black text-purple-700 bg-purple-100 px-3 py-1 rounded-full text-xs">ផ្នែករដ្ឋបាល</span>
+            <div class="flex items-center gap-2">
+                <span class="font-black text-purple-700 bg-purple-100 px-3 py-1 rounded-full text-xs">ផ្នែករដ្ឋបាល</span>
+                <button onclick="AdminAuth.logout()" class="font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-xs border border-gray-300 transition">ចាកចេញ</button>
+            </div>
         </div>
     </nav>
 
@@ -179,8 +184,7 @@
         const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjZXpwaGJ4bmlteWh0eWxrdnJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTA2ODYsImV4cCI6MjA4ODQ2NjY4Nn0.lFzwMvdmyRXfWq1ZbJVoM6EwkLeJXXuoVGoHGjukRQc"; 
         const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
         
-        const ADMIN_PWD = "H@nm@m64";
-        const PRINCIPAL_STAMP_URL = "1P24BE_WO6qM2wnaBvusbPF-NGhLk3yne"; 
+        const PRINCIPAL_STAMP_URL = "1P24BE_WO6qM2wnaBvusbPF-NGhLk3yne";
         
         const SUBJECTS_15 =["ភាសាខ្មែរ", "សីលធម៌ពលរដ្ឋ", "ប្រវត្តិវិទ្យា", "ភូមិវិទ្យា", "គណិតវិទ្យា", "រូបវិទ្យា", "គីមីវិទ្យា", "ជីវវិទ្យា", "ផែនដីវិទ្យា", "ភាសាអង់គ្លេស", "កីឡា", "កសិកម្ម", "បច្ចេកវិទ្យា", "បំណិន", "សុខភាព"];
         const dbMap = { "ភាសាខ្មែរ":"khmer", "សីលធម៌ពលរដ្ឋ":"morality", "ប្រវត្តិវិទ្យា":"history", "ភូមិវិទ្យា":"geography", "គណិតវិទ្យា":"math", "រូបវិទ្យា":"physics", "គីមីវិទ្យា":"chemistry", "ជីវវិទ្យា":"biology", "ផែនដីវិទ្យា":"earth_science", "ភាសាអង់គ្លេស":"english", "កីឡា":"sport", "កសិកម្ម":"agriculture", "បច្ចេកវិទ្យា":"technology", "បំណិន":"skill", "សុខភាព":"health" };
@@ -280,14 +284,11 @@
         // ==========================================
         // 🚀 INITIALIZATION
         // ==========================================
-        window.addEventListener('DOMContentLoaded', async () => {
-            const { value: pwd } = await Swal.fire({ title: 'ចូលផ្នែករដ្ឋបាលសាលា', input: 'password', confirmButtonText: 'បញ្ជាក់', allowOutsideClick: false });
-            if (pwd === ADMIN_PWD) {
-                document.getElementById('admin-controls').classList.remove('hidden');
+        // 🔒 ចូលរដ្ឋបាលដោយ Supabase Auth (ជំនួសពាក្យសម្ងាត់ hardcode)
+        window.addEventListener('DOMContentLoaded', () => {
+            AdminAuth.protect({ reveal: ['admin-controls'], onReady: async () => {
                 await ensureConfigLoaded();
-            } else {
-                Swal.fire('ខុសលេខសម្ងាត់', '', 'error').then(() => window.location.href = 'index.html');
-            }
+            }});
         });
 
         async function ensureConfigLoaded() {
@@ -793,7 +794,7 @@
                 html += `
                 <div class="print-area landscape-page cert-landscape">
                     <div style="text-align: center; width: 100%; margin-top: 10px;">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/MoEYS_Cambodia_Logo.svg/1024px-MoEYS_Cambodia_Logo.svg.png" style="width: 80px; margin: 0 auto 10px auto;">
+                        <img src="assets/moeys-logo.svg" style="width: 80px; margin: 0 auto 10px auto;">
                         <h2 class="moul-font text-blue-900 drop-shadow-sm" style="font-size: 24px;">វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច</h2>
                     </div>
                     

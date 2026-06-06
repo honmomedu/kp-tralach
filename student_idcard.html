@@ -412,8 +412,10 @@
                 ? `<img src="${getDriveImgUrl(s.photo_url)}" class="absolute inset-0 w-full h-full object-cover">` 
                 : `<svg class="w-10 h-10 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>`;
 
-            // Logo សាលា
-            let logoUrl = mySchoolData.school_logo_url ? getDriveImgUrl(mySchoolData.school_logo_url) : "https://cdn-icons-png.flaticon.com/512/8066/8066063.png";
+            // Logo សាលា — default = local file (assets/logo.png); override only for a
+            // Google-Drive custom logo, so we never hot-link an external image host.
+            let driveLogo = mySchoolData.school_logo_url ? getDriveImgUrl(mySchoolData.school_logo_url) : "";
+            let logoUrl = driveLogo.includes('googleusercontent.com') ? driveLogo : "assets/logo.png";
             let logoHtml = `<img src="${logoUrl}" class="w-full h-full object-contain">`;
 
             // ទំហំត្រាបង្រួមចុះ 1.3 ដង មកត្រឹម 135px (-55px ដើម្បីតម្រឹមកណ្តាលជាមួយនាយក)
@@ -429,7 +431,7 @@
                         <div class="absolute w-full h-full bg-white rounded-[20px] overflow-hidden flex flex-col z-0">
                             
                             <!-- ផ្ទៃក្រោយក្បាច់ទី១ ព្រាលៗ (Front Background) -->
-                            <div class="absolute inset-0 z-0 pointer-events-none rounded-[20px]" style="background-image: url('https://i.ibb.co/vCqbKLvn/pngtree-thai-retro-pattern-exotic-border-luxurious-gold-element-khmer-red-curtain-png-image-6641285.png'); background-size: cover; background-position: center; opacity: 0.15;"></div>
+                            <div class="absolute inset-0 z-0 pointer-events-none rounded-[20px]" style="background-image: url('assets/idcard-pattern.png'); background-size: cover; background-position: center; opacity: 0.15;"></div>
 
                             <!-- រូបក្បាលលើទី១ (Header - SVG Base64) - បង្រួមក្រឡាមកត្រឹម 30px និងមានពណ៌ព្រាលៗពីលើ -->
                             <div class="absolute top-0 w-full h-[200px] rounded-b-[40%] z-0" style="background-image: linear-gradient(to bottom, rgba(4, 20, 38, 0.2) 0%, rgba(2, 11, 20, 0.95) 100%), url('data:image/svg+xml;base64,CiAgICAgICAgPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPgogICAgICAgICAgICA8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzAxNDM4ZSIvPgogICAgICAgICAgICAKICAgICAgICAgICAgPGcgZmlsbD0iIzBmMmM0ZCIgb3BhY2l0eT0iMC44Ij4KICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgPCEtLSBGdW5jdGlvbiB0byBkcmF3IHRoZSBmbG93ZXIgbW90aWYgLS0+CiAgICAgICAgICAgICAgICA8ZGVmcz4KICAgICAgICAgICAgICAgICAgICA8ZyBpZD0iZmxvd2VyIj4KICAgICAgICAgICAgICAgICAgICAgICAgPCEtLSBDb25uZWN0aW5nIGRpYWdvbmFsIGdyaWQgbGluZXMgLS0+CiAgICAgICAgICAgICAgICAgICAgICAgIDxwYXRoIGQ9Ik0gLTUwIC01MCBMIDUwIDUwIE0gLTUwIDUwIEwgNTAgLTUwIiBzdHJva2U9IiMwZjJjNGQiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC4zIi8+CiAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICA8IS0tIE1haW4gNCBwZXRhbHMgLS0+CiAgICAgICAgICAgICAgICAgICAgICAgIDxwYXRoIGQ9Ik0gMCAtMzUgQyAxMCAtMTUsIDE1IC0xMCwgMzUgMCBDIDE1IDEwLCAxMCAxNSwgMCAzNSBDIC0xMCAxNSwgLTE1IDEwLCAtMzUgMCBDIC0xNSAtMTAsIC0xMCAtMTUsIDAgLTM1IFoiIC8+CiAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICA8IS0tIElubmVyIHN0YXIgY3V0b3V0IChiYWNrZ3JvdW5kIGNvbG9yKSB0byBjcmVhdGUgaG9sbG93IGVmZmVjdCAtLT4KICAgICAgICAgICAgICAgICAgICAgICAgPHBhdGggZD0iTSAwIC0xNSBMIDQgLTQgTCAxNSAwIEwgNCA0IEwgMCAxNSBMIC00IDQgTCAtMTUgMCBMIC00IC00IFoiIGZpbGw9IiMwMTQzOGUiLz4KICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgIDwhLS0gQ2VudGVyIGRvdCAtLT4KICAgICAgICAgICAgICAgICAgICAgICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjIuNSIgLz4KICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgIDwhLS0gQ29ybmVyIHNtYWxsIGRlY29yYXRpdmUgZG90cyAtLT4KICAgICAgICAgICAgICAgICAgICAgICAgPGNpcmNsZSBjeD0iMCIgY3k9Ii00MiIgcj0iMS41IiAvPgogICAgICAgICAgICAgICAgICAgICAgICA8Y2lyY2xlIGN4PSI0MiIgY3k9IjAiIHI9IjEuNSIgLz4KICAgICAgICAgICAgICAgICAgICAgICAgPGNpcmNsZSBjeD0iMCIgY3k9IjQyIiByPSIxLjUiIC8+CiAgICAgICAgICAgICAgICAgICAgICAgIDxjaXJjbGUgY3g9Ii00MiIgY3k9IjAiIHI9IjEuNSIgLz4KICAgICAgICAgICAgICAgICAgICA8L2c+CiAgICAgICAgICAgICAgICA8L2RlZnM+CgogICAgICAgICAgICAgICAgPCEtLSBQbGFjZSBmbG93ZXJzIGluIGEgc3RhZ2dlcmVkIGdyaWQgZm9yIHNlYW1sZXNzIHJlcGVhdGluZyAtLT4KICAgICAgICAgICAgICAgIDx1c2UgaHJlZj0iI2Zsb3dlciIgeD0iNTAiIHk9IjUwIiAvPgogICAgICAgICAgICAgICAgPHVzZSBocmVmPSIjZmxvd2VyIiB4PSIwIiB5PSIwIiAvPgogICAgICAgICAgICAgICAgPHVzZSBocmVmPSIjZmxvd2VyIiB4PSIxMDAiIHk9IjAiIC8+CiAgICAgICAgICAgICAgICA8dXNlIGhyZWY9IiNmbG93ZXIiIHg9IjAiIHk9IjEwMCIgLz4KICAgICAgICAgICAgICAgIDx1c2UgaHJlZj0iI2Zsb3dlciIgeD0iMTAwIiB5PSIxMDAiIC8+CiAgICAgICAgICAgICAgICAKICAgICAgICAgICAgPC9nPgogICAgICAgIDwvc3ZnPgogICAgICAgIA=='); background-size: 100% 100%, 30px 30px; background-position: center, center;"></div> 
@@ -486,7 +488,7 @@
                             </div>
                             
                             <!-- ក្រុងជើងទំព័រមុខកាត (Front Footer Background) -->
-                            <div class="h-[50px] w-full rounded-b-[20px] flex flex-row items-center justify-between px-6 shrink-0 z-20 shadow-inner mt-auto relative" style="background: linear-gradient(rgba(30, 58, 138, 0.8), rgba(30, 58, 138, 0.8)), url('https://i.ibb.co/FkwQ8npw/7d1574c69b70bc292ddb4e5e7e517d72.jpg') center/cover;">
+                            <div class="h-[50px] w-full rounded-b-[20px] flex flex-row items-center justify-between px-6 shrink-0 z-20 shadow-inner mt-auto relative" style="background: linear-gradient(rgba(30, 58, 138, 0.8), rgba(30, 58, 138, 0.8)), url('assets/idcard-footer-bg.jpg') center/cover;">
                                 <div class="relative z-10 flex flex-col items-center justify-center font-kantumruy text-center">
                                     <span class="text-[9px] text-blue-100 mb-0.5">ថ្ងៃចេញកាត</span>
                                     <span class="text-[11px] font-bold text-white leading-none">${issueDateKh}</span>
@@ -507,10 +509,10 @@
                         <div class="absolute w-full h-full bg-white rounded-[20px] overflow-hidden flex flex-col z-0">
                             
                             <!-- ផ្ទៃក្រោយទី២ ព្រាលៗ (Back Background) -->
-                            <div class="absolute inset-0 z-0 pointer-events-none rounded-[20px]" style="background-image: url('https://i.ibb.co/vCqbKLvn/pngtree-thai-retro-pattern-exotic-border-luxurious-gold-element-khmer-red-curtain-png-image-6641285.png'); background-size: cover; background-position: center; opacity: 0.15;"></div>
+                            <div class="absolute inset-0 z-0 pointer-events-none rounded-[20px]" style="background-image: url('assets/idcard-pattern.png'); background-size: cover; background-position: center; opacity: 0.15;"></div>
 
                             <!-- រូបក្បាលលើ (Header Back) -->
-                            <div class="w-full h-12 flex items-center justify-center shrink-0 z-10 relative rounded-t-[20px]" style="background-image: url('https://i.ibb.co/6k4tgq7/81c0bdca8146589d53be3b25277019dc.jpg'); background-size: cover; background-position: center;">
+                            <div class="w-full h-12 flex items-center justify-center shrink-0 z-10 relative rounded-t-[20px]" style="background-image: url('assets/idcard-header-bg.jpg'); background-size: cover; background-position: center;">
                                 <h2 class="font-moul text-white text-[14px] tracking-wide">ព័ត៌មានលម្អិតបន្ថែម</h2>
                             </div>
 
@@ -579,7 +581,7 @@
                             </div>
                             
                             <!-- អាសយដ្ឋានសាលានៅបាតកាត (Back Footer Background) -->
-                            <div class="h-[50px] w-full text-white rounded-b-[20px] flex items-center justify-center shrink-0 z-20 relative px-2 shadow-inner mt-auto" style="background: linear-gradient(rgba(30, 58, 138, 0.8), rgba(30, 58, 138, 0.8)), url('https://i.ibb.co/FkwQ8npw/7d1574c69b70bc292ddb4e5e7e517d72.jpg') center/cover;">
+                            <div class="h-[50px] w-full text-white rounded-b-[20px] flex items-center justify-center shrink-0 z-20 relative px-2 shadow-inner mt-auto" style="background: linear-gradient(rgba(30, 58, 138, 0.8), rgba(30, 58, 138, 0.8)), url('assets/idcard-footer-bg.jpg') center/cover;">
                                 <p class="relative z-10 font-battambang font-bold text-[10px] text-center drop-shadow-sm">
                                     🏠 អាសយដ្ឋាន៖ ភូមិសាលាលេខ៥ ឃុំអូរឫស្សី ស្រុកកំពង់ត្រឡាច ខេត្តកំពង់ឆ្នាំង
                                 </p>

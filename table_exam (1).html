@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ប្លង់តុបន្ទប់ប្រឡង</title>
+  <!-- ប្រើប្រាស់ Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SweetAlert2 + Supabase Auth សម្រាប់ផ្ទាំងចូលរដ្ឋបាល (Admin Login) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin-auth.js"></script>
+  <style>
+    /* ហ្វុងអក្សរខ្មែរ */
+    @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Moul&display=swap');
+    
+    body {
+      font-family: 'Battambang', ui-sans-serif, system-ui, sans-serif;
+      line-height: 1.6;
+      background-color: #f3f4f6;
+    }
+
+    .font-moul {
+      font-family: 'Moul', cursive;
+      font-weight: normal;
+    }
+
+    /* 🔒 លាក់ UI រហូតដល់ចូលរដ្ឋបាលជោគជ័យ (ដូចទំព័រ admin ដទៃ) */
+    #main-ui { display: none; }
+
+    /* ការកំណត់សម្រាប់ពេល Print (PDF) */
+    @media print {
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      body {
+        background: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-hidden {
+        display: none !important;
+      }
+      .page-break {
+        page-break-after: always;
+      }
+      .print-no-shadow {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-800">
+
+  <!-- កន្លែងបង្ហាញកម្មវិធី (បង្ហាញតែក្រោយចូលរដ្ឋបាល) -->
+  <div id="main-ui">
+    <div id="app"></div>
+  </div>
+
+  <script>
+    // ទិន្នន័យគំរូ
+    let mockData = "លេខបន្ទប់\tលេខតុ\tអត្តលេខ\tឈ្មោះសិស្ស\tភេទ\tថ្ងៃខែឆ្នាំកំណើត\tថ្នាក់\n";
+    for(let i=1; i<=30; i++) mockData += `១\t${i}\t42500${i}\tសិស្ស ទី៧-${i}\tស្រី\t01-01-2013\t7 A\n`;
+    for(let i=1; i<=20; i++) mockData += `១\t${i+30}\t42400${i}\tសិស្ស ទី១០-${i}\tប្រុស\t01-01-2010\t10 D\n`;
+    for(let i=1; i<=25; i++) mockData += `២\t${i}\t42500${i+30}\tសិស្ស ទី៨-${i}\tស្រី\t01-01-2012\t8 B\n`;
+    for(let i=1; i<=13; i++) mockData += `២\t${i+25}\t42400${i+20}\tសិស្ស ទី១1-${i}\tប្រុស\t01-01-2009\t11 A\n`;
+
+    let state = {
+      isEditing: true,
+      examName: 'ការប្រឡងឆមាសលើកទី១ ឆ្នាំ២០២៣-២០២៤',
+      rawText: mockData,
+      desksPerRoom: 25,   // ចំនួនតុក្នុងមួយបន្ទប់ (បត់បែនបាន ឧ. ២៥ ២៦ ២៧...)
+      seatsPerDesk: 2,    // ចំនួនសិស្សក្នុងមួយតុ (១ ឬ ២)
+      roomsData:[]
+    };
+
+    function processData(text) {
+      const rows = text.trim().split('\n').map(r => r.split('\t'));
+      if (rows.length < 2) return; 
+
+      const students = rows.slice(1).map(row => ({
+        room: row[0] ? row[0].trim() : 'មិនស្គាល់',
+        originalSeat: row[1] ? row[1].trim() : '',
+        id: row[2],
+        name: row[3],
+        gender: row[4],
+        dob: row[5],
+        grade: row[6] ? row[6].trim() : ''
+      })).filter(s => s.name); 
+
+      const roomsMap = {};
+      students.forEach(s => {
+        if (!roomsMap[s.room]) roomsMap[s.room] = [];
+        roomsMap[s.room].push(s);
+      });
+
+      const processedRooms = Object.keys(roomsMap).map(roomNumber => {
+        const roomStudents = roomsMap[roomNumber];
+        const gradeCounts = {};
+        
+        roomStudents.forEach(s => {
+          const match = s.grade.match(/\d+/);
+          const lvl = match ? match[0] : 'Other';
+          s.level = lvl;
+          gradeCounts[lvl] = (gradeCounts[lvl] || 0) + 1;
+        });
+
+        const sortedLevels = Object.keys(gradeCounts).sort((a,b) => parseInt(a) - parseInt(b));
+        const levelAName = sortedLevels[0] || 'L1';
+        const levelBName = sortedLevels[1] || 'L2';
+
+        const listA = roomStudents.filter(s => s.level === levelAName);
+        const listB = roomStudents.filter(s => s.level !== levelAName);
+
+        const stats = {
+          total: roomStudents.length,
+          levelA: { name: `ថ្នាក់ទី ${levelAName}`, count: listA.length },
+          levelB: { name: `ថ្នាក់ទី ${levelBName}`, count: listB.length }
+        };
+
+        // ការកំណត់ដែលបត់បែនបាន
+        const cols = 4;                                   // ៤ ជួរឈរ (ថេរ)
+        const desksPerRoom = state.desksPerRoom;          // ចំនួនតុ (ឧ. ២៥ ២៦ ២៧)
+        const seatsPerDesk = state.seatsPerDesk;          // ១ ឬ ២ នាក់/តុ
+        const fullRows = Math.floor(desksPerRoom / cols); // ជួរដេកដែលពេញ ៤តុ
+        const remainder = desksPerRoom % cols;            // តុសល់នៅជួរក្រោយគេ
+
+        // ដំណាក់កាលទី១៖ បង្កើតតុ លេខរៀងពី "ខាងមុខ→ខាងក្រោយ" ឆ្វេង→ស្តាំ
+        // (តុជួរក្រោយគេ បើមិនពេញ ៤ នឹងដាក់នៅកណ្តាល)
+        const generatedDesks = [];
+        for (let i = 0; i < desksPerRoom; i++) {
+          const isRemainder = i >= fullRows * cols;
+          const row = isRemainder ? fullRows + 1 : Math.floor(i / cols) + 1;
+          const col = isRemainder ? (i - fullRows * cols) + 1 : (i % cols) + 1;
+          generatedDesks.push({ id: i + 1, row, col, isRemainder, students: [] });
+        }
+
+        // ដំណាក់កាលទី២៖ ដាក់សិស្សពីតុ "ខាងមុខ" (លេខតូច = ជិតក្តារខៀន) ទៅ "ខាងក្រោយ"
+        // ករណីសិស្សមិនគ្រប់ចំនួន តុ/កៅអីទំនេរនឹងសល់នៅខាងក្រោយដោយស្វ័យប្រវត្តិ
+        generatedDesks.forEach(desk => {
+          for (let s = 0; s < seatsPerDesk; s++) {
+            // ជ្រើសថ្នាក់ឆ្លាស់គ្នា ដើម្បីកុំឲ្យសិស្សថ្នាក់តែមួយអង្គុយជាប់គ្នា
+            let preferA;
+            if (seatsPerDesk === 2) {
+              const preferALeft = (desk.row % 2 !== 0);
+              preferA = (s === 0) ? preferALeft : !preferALeft;
+            } else {
+              preferA = ((desk.row + desk.col) % 2 === 0);
+            }
+            const student = preferA
+              ? (listA.length > 0 ? listA.shift() : listB.shift())
+              : (listB.length > 0 ? listB.shift() : listA.shift());
+            desk.students.push(student || null);
+          }
+        });
+
+        const capacity = desksPerRoom * seatsPerDesk;
+        const overflow = Math.max(0, roomStudents.length - capacity);
+
+        return { roomNumber, desks: generatedDesks, stats, levelAName,
+                 seatsPerDesk, desksPerRoom, fullRows, remainder, capacity, overflow };
+      });
+
+      processedRooms.sort((a, b) => {
+        const numA = parseInt(a.roomNumber);
+        const numB = parseInt(b.roomNumber);
+        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+        return a.roomNumber.localeCompare(b.roomNumber);
+      });
+
+      state.roomsData = processedRooms;
+    }
+
+    function handleGenerate() {
+      state.examName = document.getElementById('examNameInput').value || 'ការប្រឡង';
+      state.rawText = document.getElementById('rawTextInput').value;
+
+      // អានការកំណត់ចំនួនតុ និងចំនួនសិស្ស/តុ (មានកំណត់ព្រំដែន)
+      let desks = parseInt(document.getElementById('desksInput').value, 10);
+      if (isNaN(desks) || desks < 1) desks = 25;
+      if (desks > 60) desks = 60;
+      state.desksPerRoom = desks;
+
+      const seats = parseInt(document.getElementById('seatsInput').value, 10);
+      state.seatsPerDesk = (seats === 1) ? 1 : 2;
+
+      processData(state.rawText);
+      state.isEditing = false;
+      renderApp();
+    }
+
+    function handleEdit() {
+      state.isEditing = true;
+      renderApp();
+    }
+
+    function renderDesk(desk, levelAName) {
+      const getStyle = (student) => {
+        if (!student) return { bg: 'bg-gray-50', text: 'text-gray-400', border: 'border-gray-200', ind: 'bg-gray-300' };
+        return student.level === levelAName
+          ? { bg: 'bg-red-50', text: 'text-red-900', border: 'border-red-200', ind: 'bg-red-400' }
+          : { bg: 'bg-blue-50', text: 'text-blue-900', border: 'border-blue-200', ind: 'bg-blue-400' };
+      };
+
+      const buildSeat = (student, style) => student ? `
+        <div class="flex flex-col justify-center items-center w-full py-1 h-full">
+          <span class="font-bold text-[10.5px] text-center ${style.text} leading-normal pb-[2px] w-full px-1">${student.name}</span>
+          <span class="text-[9px] text-gray-700 leading-tight">${student.grade} | លេខតុ: <b class="text-black">${student.originalSeat}</b></span>
+        </div>
+      ` : `<div class="flex items-center justify-center h-full"><span class="text-[10px] text-gray-400">ទំនេរ</span></div>`;
+
+      // បង្កើតកៅអី តាមចំនួនសិស្ស/តុ (១ ឬ ២)
+      const styles = desk.students.map(getStyle);
+      let seatsHtml, indHtml;
+
+      if (desk.students.length === 1) {
+        seatsHtml = `
+          <div class="flex-1 ${styles[0].bg} flex flex-col px-1 rounded-b-[3px]">
+            ${buildSeat(desk.students[0], styles[0])}
+          </div>`;
+        indHtml = `<div class="w-5 h-[3px] rounded-full ${styles[0].ind}"></div>`;
+      } else {
+        seatsHtml = `
+          <div class="flex-1 ${styles[0].bg} border-r border-gray-400 flex flex-col px-1">
+            ${buildSeat(desk.students[0], styles[0])}
+          </div>
+          <div class="flex-1 ${styles[1].bg} flex flex-col px-1 rounded-br-[3px]">
+            ${buildSeat(desk.students[1], styles[1])}
+          </div>`;
+        indHtml = `
+          <div class="w-5 h-[3px] rounded-full ${styles[0].ind}"></div>
+          <div class="w-5 h-[3px] rounded-full ${styles[1].ind}"></div>`;
+      }
+
+      return `
+        <div class="w-full border border-gray-700 bg-white rounded-[4px] flex flex-col relative print-no-shadow shadow-sm">
+
+          <div class="bg-gray-200 border-b border-gray-400 py-[2px] flex justify-center items-center relative rounded-t-[3px]">
+            <span class="font-bold text-[10px] text-gray-800 leading-none py-1">តុទី ${desk.id}</span>
+          </div>
+
+          <div class="flex min-h-[56px] items-stretch">
+            ${seatsHtml}
+          </div>
+
+          <div class="flex justify-around py-[3px] bg-white border-t border-gray-300 rounded-b-[3px]">
+            ${indHtml}
+          </div>
+
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      const appDiv = document.getElementById('app');
+
+      if (state.isEditing) {
+        appDiv.innerHTML = `
+          <div class="py-8 px-4 flex justify-center print-hidden">
+            <div class="w-[210mm] max-w-full bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+              <h2 class="text-xl font-bold mb-6 flex items-center gap-3 font-moul">
+                <span class="bg-blue-600 text-white w-8 h-8 flex items-center justify-center rounded-full shadow text-sm font-sans">1</span>
+                កំណត់ព័ត៌មាន និងបញ្ចូលទិន្នន័យ
+              </h2>
+              
+              <div class="mb-5">
+                <label class="block text-gray-700 font-bold mb-2">ឈ្មោះប្រឡង៖</label>
+                <input type="text" id="examNameInput" value="${state.examName}" class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none text-gray-800 font-medium" placeholder="ឧទាហរណ៍៖ ការប្រឡងប្រចាំខែមេសា">
+              </div>
+
+              <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-gray-700 font-bold mb-2">ចំនួនតុក្នុងមួយបន្ទប់៖</label>
+                  <input type="number" id="desksInput" min="1" max="60" value="${state.desksPerRoom}" class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none text-gray-800 font-medium">
+                  <p class="text-xs text-gray-500 mt-1">ឧ. ២៥ ២៦ ២៧... (រៀបជា ៤ ជួរឈរ តុសល់ដាក់កណ្តាលជួរក្រោយ)</p>
+                </div>
+                <div>
+                  <label class="block text-gray-700 font-bold mb-2">ចំនួនសិស្សក្នុងមួយតុ៖</label>
+                  <select id="seatsInput" class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none text-gray-800 font-medium bg-white">
+                    <option value="2" ${state.seatsPerDesk === 2 ? 'selected' : ''}>២ នាក់/តុ (ឆ្វេង + ស្តាំ)</option>
+                    <option value="1" ${state.seatsPerDesk === 1 ? 'selected' : ''}>១ នាក់/តុ (អង្គុយម្នាក់)</option>
+                  </select>
+                  <p class="text-xs text-gray-500 mt-1">ខែខ្លះអង្គុយម្នាក់ ខែខ្លះអង្គុយពីរនាក់</p>
+                </div>
+              </div>
+
+              <div class="mb-5">
+                <label class="block text-gray-700 font-bold mb-2">បញ្ជីឈ្មោះសិស្ស (Copy ពី Excel)៖</label>
+                <p class="text-sm text-gray-500 mb-2">កូពីជួរទិន្នន័យទាំងអស់ រួមទាំង "លេខបន្ទប់" ហើយ Paste ចូលក្នុងប្រអប់នេះ</p>
+                <textarea id="rawTextInput" class="w-full h-48 p-3 border border-gray-300 rounded-md text-xs font-mono bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none whitespace-pre overflow-x-auto leading-relaxed">${state.rawText}</textarea>
+              </div>
+
+              <div class="flex justify-end">
+                <button onclick="handleGenerate()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition transform hover:scale-105">
+                  បង្កើតប្លង់តុឥឡូវនេះ
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        let html = `
+          <div class="w-[210mm] mx-auto py-4 flex justify-between print-hidden sticky top-0 z-50 bg-gray-200/90 backdrop-blur-sm">
+            <button onclick="handleEdit()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded-lg shadow transition text-sm">
+              ← កែប្រែទិន្នន័យវិញ
+            </button>
+            <button onclick="window.print()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded-lg shadow flex items-center gap-2 transition hover:scale-105">
+              🖨️ ព្រីន ឬ Save ជា PDF (សរុប ${state.roomsData.length} បន្ទប់)
+            </button>
+          </div>
+        `;
+
+        state.roomsData.forEach((roomData, index) => {
+          const isLastPage = index === state.roomsData.length - 1;
+          const pageBreakClass = isLastPage ? '' : 'page-break';
+
+          // តុជួរពេញ → ដាក់ក្នុង grid ៤ ជួរ | តុសល់ → ដាក់កណ្តាលជួរក្រោយ
+          const fullDesksHtml = roomData.desks
+            .filter(d => !d.isRemainder)
+            .map(d => renderDesk(d, roomData.levelAName))
+            .join('');
+
+          const remainderHtml = roomData.desks
+            .filter(d => d.isRemainder)
+            .map(d => `<div style="width: calc(25% - 7.5px)">${renderDesk(d, roomData.levelAName)}</div>`)
+            .join('');
+
+          const seatsLabel = roomData.seatsPerDesk === 1 ? '១ នាក់/តុ' : '២ នាក់/តុ';
+
+          html += `
+            <div class="bg-white w-[210mm] min-h-[297mm] p-[12mm] mx-auto relative box-border mb-8 print-no-shadow shadow-lg ${pageBreakClass}">
+              
+              <!-- ចំណងជើងប្រឡង និងលេខបន្ទប់ (បានលុបក្បាលតារាងខាងលើចោល) -->
+              <div class="flex flex-col items-center justify-center mb-6 pt-4">
+                <h1 class="text-[18px] font-moul text-blue-900 text-center w-full px-4 mb-3 leading-loose">
+                  ${state.examName}
+                </h1>
+                
+                <!-- ឈ្មោះប្លង់តុបន្ទប់ប្រឡង អក្សរមូល និងគ្មានបន្ទាត់ពីក្រោម -->
+                <h2 class="text-[20px] font-moul text-gray-800 tracking-widest mb-3">
+                  ប្លង់តុបន្ទប់ប្រឡង
+                </h2>
+                
+                <div class="text-[17px] font-bold flex items-end justify-center mt-1">
+                  <span>បន្ទប់លេខ៖</span>
+                  <span class="inline-block border-b-[2px] border-dotted border-black w-20 ml-2 text-center text-red-600 text-[24px] font-black pb-1 leading-none">
+                    ${roomData.roomNumber}
+                  </span>
+                </div>
+              </div>
+
+              <!-- ស្ថិតិ និង ក្តារខៀន -->
+              <div class="flex justify-between items-end mb-5">
+                
+                <!-- Legend & Stats Box -->
+                <div class="border border-gray-400 p-2 rounded bg-gray-50 shadow-sm">
+                  <div class="font-bold text-[12px] mb-1 border-b border-gray-300 pb-1 text-gray-800 flex items-center justify-between gap-3">
+                    <span>សិស្សសរុប៖ ${roomData.stats.total} នាក់</span>
+                    <span class="text-[11px] font-normal text-gray-600">តុ ${roomData.desksPerRoom} | ${seatsLabel}</span>
+                  </div>
+                  <div class="flex gap-4 text-[12px] pt-1">
+                    <div class="flex items-center gap-1.5">
+                      <div class="w-3 h-3 bg-red-100 border border-red-400 rounded-sm"></div>
+                      <span class="font-bold text-red-700">${roomData.stats.levelA.name} = ${roomData.stats.levelA.count} នាក់</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <div class="w-3 h-3 bg-blue-100 border border-blue-400 rounded-sm"></div>
+                      <span class="font-bold text-blue-700">${roomData.stats.levelB.name} = ${roomData.stats.levelB.count} នាក់</span>
+                    </div>
+                  </div>
+                  ${roomData.overflow > 0 ? `<div class="text-[11px] font-bold text-red-600 mt-1 pt-1 border-t border-red-200">⚠️ សិស្សលើសចំនួនកៅអី ${roomData.overflow} នាក់ (សូមបង្កើនចំនួនតុ ឬសិស្ស/តុ)</div>` : ''}
+                </div>
+
+                <!-- ក្តារខៀន -->
+                <div class="w-[180px] h-9 border-2 border-gray-800 bg-gray-200 flex items-center justify-center font-bold text-[13px] tracking-wide rounded-[3px] relative shadow-sm">
+                  តុអនុរក្ស / ក្តារខៀន
+                  <div class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-gray-500 text-[12px]">▼</div>
+                </div>
+              </div>
+
+              <!-- តំបន់តុ (Desks Grid) -->
+              <div class="relative w-full mt-8">
+                <div class="grid grid-cols-4 gap-y-[12px] gap-x-[10px]">
+                  ${fullDesksHtml}
+                </div>
+                ${remainderHtml ? `<div class="flex justify-center gap-x-[10px] mt-[12px]">${remainderHtml}</div>` : ''}
+              </div>
+
+            </div>
+          `;
+        });
+
+        appDiv.innerHTML = html;
+      }
+    }
+
+    // =================================================================
+    // 🔒 ផ្ទាំងចូលរដ្ឋបាល (Admin Login Gate) — Supabase Auth ដូចទំព័រ admin ដទៃ
+    // =================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      AdminAuth.protect({ onReady: () => { renderApp(); } });
+    });
+  </script>
+</body>
+</html>
