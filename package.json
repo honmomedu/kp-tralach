@@ -4,8 +4,9 @@
   "private": true,
   "description": "គេហទំព័រគ្រប់គ្រងលទ្ធផលសិក្សា វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច",
   "scripts": {
-    "dev": "concurrently -k -n CSS,SERVE -c blue,green \"npm:watch:css\" \"npm:serve\"",
-    "build": "npm run build:css",
+    "dev": "node generate-env.js && concurrently -k -n CSS,SERVE -c blue,green \"npm:watch:css\" \"npm:serve\"",
+    "build": "node generate-env.js && npm run build:css",
+    "build:env": "node generate-env.js",
     "build:css": "tailwindcss -i ./src/input.css -o ./dist/tailwind.css --minify",
     "watch:css": "tailwindcss -i ./src/input.css -o ./dist/tailwind.css --watch",
     "serve": "http-server -p 8080 -c-1 ."

@@ -13,3 +13,6 @@ node_modules/
 
 # Build cache (Tailwind CLI writes dist/tailwind.css, which IS committed for GitHub Pages)
 .cache/
+
+# Generated at build by generate-env.js (values from Vercel env vars)
+env.js

@@ -21,9 +21,30 @@
 
 ឥឡូវ៖ គ្មានពាក្យសម្ងាត់ក្នុង source ទៀតទេ · គណនីដកហូត/កែបាន · session នៅ login ពេល reload។
 
-> **ចំណាំ៖ anon key នៅក្នុង `admin-auth.js` គឺ public ដោយចេតនា** (Supabase រចនាបែបនេះ)។
+> **ចំណាំ៖ anon key គឺ public ដោយចេតនា** (Supabase រចនាបែបនេះ)។
 > ការដាក់វានៅ Vercel env var **ក៏មិនលាក់បានដែរ** (static site បញ្ជូនទៅ browser ដដែល)។
 > 👉 Security ពិតប្រាកដមកពី **RLS policies ខាងក្រោម** មិនមែនការលាក់ key ទេ។
+
+## 🏠 Login នៅទំព័រដើម (Home)
+
+`index.html` ឥឡូវមានប៊ូតុង **"🔒 រដ្ឋបាល"** (nav)។ ចុច → login (Supabase Auth)។
+- មិនទាន់ login៖ public ឃើញ home ធម្មតា (មុខងារ admin លាក់)។
+- Login ជា admin៖ លេច **របារឧបករណ៍រដ្ឋបាល** (links ទៅ admin tools ទាំងអស់) + ប៊ូតុង "ចាកចេញ"។
+- Session ត្រូវ share រវាងគ្រប់ទំព័រ (Supabase localStorage) → login ម្ដង ប្រើបានគ្រប់ទំព័រ admin ដោយមិនសុំ login ម្ដងទៀត។
+
+## 🌫️ Environment Variables នៅ Vercel
+
+Config Supabase មកពី `env.js` ដែល **បង្កើតស្វ័យប្រវត្តិពេល build** (`generate-env.js`) ពី Vercel env vars។
+
+**ដាក់នៅ Vercel** → Project → **Settings → Environment Variables** → បន្ថែម៖
+| Name | Value |
+|---|---|
+| `SUPABASE_URL` | `https://bcezphbxnimyhtylkvrx.supabase.co` |
+| `SUPABASE_ANON_KEY` | (anon key របស់ project មេ) |
+
+រួច **Redeploy**។ ពេល build, Vercel រត់ `npm run build` → `generate-env.js` យកតម្លៃទាំងនេះសរសេរ `env.js`។
+បើមិនកំណត់ env vars → ប្រើ fallback (តម្លៃ public ដែលមានស្រាប់) ដូច្នេះមិនខូចឡើយ។
+(`env.js` ត្រូវ gitignore — មិន commit; បង្កើតពេល build/dev។)
 
 ---
 

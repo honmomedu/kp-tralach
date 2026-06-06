@@ -9,8 +9,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700;800;900&family=Moul&display=swap" rel="stylesheet">
 
+    <!-- Admin login (Supabase Auth) — config មកពី env.js (Vercel env vars) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="env.js"></script>
+    <script src="admin-auth.js"></script>
+
     <style>
         :root { --navy:#003399; --navy-deep:#081334; --gold:#d4af37; --red:#cc0000; }
+
+        /* 🔧 Admin login / toolbar (custom CSS — មិនពឹង Tailwind rebuild) */
+        #admin-toolbar { background:#081334; border-bottom:2px solid rgba(212,175,55,0.45); }
+        .admin-tool-label { color:#d4af37; }
+        .admin-tool-btn { display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.10); color:#fff; font-weight:700; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid rgba(212,175,55,0.40); transition:all .2s; text-decoration:none; }
+        .admin-tool-btn:hover { background:#d4af37; color:#081334; transform:translateY(-1px); }
+        .btn-admin-login { font-weight:700; font-size:14px; color:#003399; border:1px solid rgba(0,51,153,0.40); border-radius:8px; padding:6px 12px; background:transparent; cursor:pointer; transition:all .2s; }
+        .btn-admin-login:hover { background:#003399; color:#fff; }
+        .btn-admin-logout { font-weight:700; font-size:14px; color:#cc0000; border:1px solid #fca5a5; border-radius:8px; padding:6px 12px; background:transparent; cursor:pointer; transition:all .2s; }
+        .btn-admin-logout:hover { background:#cc0000; color:#fff; }
         body {
             font-family: 'Kantumruy Pro', sans-serif;
             color: #1e293b;
@@ -98,8 +114,9 @@
                 <a href="index.html" class="nav-link active">ទំព័រដើម</a>
                 <a href="student.html" class="nav-link">លទ្ធផលសិក្សា</a>
                 <a href="bac2.html" class="nav-link">ស្តង់ដារបាក់ឌុប</a>
-                <a href="admin.html" class="nav-link">កិច្ចការរដ្ឋបាល</a>
                 <a href="report.html" class="nav-link">របាយការណ៍</a>
+                <button onclick="adminLogin()" class="js-public-admin btn-admin-login ml-2">🔒 រដ្ឋបាល</button>
+                <button onclick="AdminAuth.logout()" style="display:none" class="js-admin-only btn-admin-logout ml-2">ចាកចេញ</button>
             </div>
 
             <!-- Mobile button -->
@@ -113,10 +130,24 @@
             <a href="index.html" class="nav-link active mt-2">ទំព័រដើម</a>
             <a href="student.html" class="nav-link">លទ្ធផលសិក្សា</a>
             <a href="bac2.html" class="nav-link">ស្តង់ដារបាក់ឌុប</a>
-            <a href="admin.html" class="nav-link">កិច្ចការរដ្ឋបាល</a>
             <a href="report.html" class="nav-link">របាយការណ៍</a>
+            <button onclick="adminLogin()" class="js-public-admin btn-admin-login mt-1 text-left">🔒 ចូលរដ្ឋបាល</button>
+            <button onclick="AdminAuth.logout()" style="display:none" class="js-admin-only btn-admin-logout mt-1 text-left">ចាកចេញ</button>
         </div>
     </nav>
+
+    <!-- 🔧 របារឧបករណ៍រដ្ឋបាល (បង្ហាញតែពេលចូលជា admin) -->
+    <div id="admin-toolbar" class="js-admin-only" style="display:none">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-2">
+            <span class="admin-tool-label font-bold text-sm mr-1">🔧 ឧបករណ៍រដ្ឋបាល៖</span>
+            <a href="admin.html" class="admin-tool-btn">កិច្ចការរដ្ឋបាល</a>
+            <a href="ranking-table.html" class="admin-tool-btn">តារាងចំណាត់ថ្នាក់</a>
+            <a href="students-result4admin.html" class="admin-tool-btn">លទ្ធផលប្រចាំថ្នាក់</a>
+            <a href="honor4admin.html" class="admin-tool-btn">តារាងកិត្តិយស</a>
+            <a href="table_exam%20(1).html" class="admin-tool-btn">ប្លង់តុប្រឡង</a>
+            <a href="student_idcard.html" class="admin-tool-btn">ប័ណ្ណសិស្ស</a>
+        </div>
+    </div>
 
     <!-- 🏛️ Hero identity -->
     <header class="relative overflow-hidden">
@@ -183,7 +214,7 @@
                 <span class="text-[#003399] text-[13px] font-bold inline-flex items-center gap-1 mt-auto group-hover:gap-2 transition-all">ចូលមើល <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></span>
             </a>
             <!-- Admin -->
-            <a href="admin.html" class="svc-card group bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col gap-3 shadow-soft">
+            <a href="admin.html" style="display:none" class="js-admin-only svc-card group bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col gap-3 shadow-soft">
                 <div class="svc-ico w-12 h-12 rounded-xl bg-gradient-to-br from-[#d4af37] to-[#a37d12] text-white flex items-center justify-center shadow-lg">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 </div>
@@ -317,13 +348,30 @@
         });
 
         // 🌟 Security Headers Updated
-        const SUPABASE_URL = "https://bcezphbxnimyhtylkvrx.supabase.co";
-        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjZXpwaGJ4bmlteWh0eWxrdnJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTA2ODYsImV4cCI6MjA4ODQ2NjY4Nn0.lFzwMvdmyRXfWq1ZbJVoM6EwkLeJXXuoVGoHGjukRQc";
+        const SUPABASE_URL = (window.ENV && window.ENV.SUPABASE_URL) || "https://bcezphbxnimyhtylkvrx.supabase.co";
+        const SUPABASE_ANON_KEY = (window.ENV && window.ENV.SUPABASE_ANON_KEY) || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjZXpwaGJ4bmlteWh0eWxrdnJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTA2ODYsImV4cCI6MjA4ODQ2NjY4Nn0.lFzwMvdmyRXfWq1ZbJVoM6EwkLeJXXuoVGoHGjukRQc";
         const headers = {
             'apikey': SUPABASE_ANON_KEY,
             'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
             'Content-Type': 'application/json'
         };
+
+        // =====================================================================
+        // 🔒 Admin login នៅ home page — បង្ហាញ/លាក់មុខងារ admin តាមស្ថានភាព login
+        // =====================================================================
+        function refreshAdminUI(isAdmin) {
+            document.querySelectorAll('.js-admin-only').forEach(e => { e.style.display = isAdmin ? '' : 'none'; });
+            document.querySelectorAll('.js-public-admin').forEach(e => { e.style.display = isAdmin ? 'none' : ''; });
+        }
+        async function adminLogin() {
+            const s = await AdminAuth.promptLogin();
+            if (s) refreshAdminUI(true);
+        }
+        // ពេលបើកទំព័រ៖ បើ login រួច (session នៅ) → បង្ហាញ menu admin ភ្លាម
+        document.addEventListener('DOMContentLoaded', async () => {
+            try { const s = await AdminAuth.currentSession(); refreshAdminUI(!!s); }
+            catch (e) { refreshAdminUI(false); }
+        });
 
         const getDriveImgUrl = (urlOrId) => {
             if(!urlOrId) return '';
