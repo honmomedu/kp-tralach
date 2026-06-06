@@ -400,7 +400,7 @@
     // 🔒 ផ្ទាំងចូលរដ្ឋបាល (Admin Login Gate) — Supabase Auth ដូចទំព័រ admin ដទៃ
     // =================================================================
     document.addEventListener("DOMContentLoaded", () => {
-      AdminAuth.protect({ onReady: () => { renderApp(); } });
+      AdminAuth.protect({ roles: ['admin'], onReady: () => { renderApp(); } });
     });
   </script>
 </body>

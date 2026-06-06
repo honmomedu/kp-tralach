@@ -33,6 +33,17 @@
 
   var _sb = global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var _session = null;
+  var _profile = null;   // {role:'admin'|'teacher', full_name, homeroom_class}
+
+  // ទាញ role ពីតារាង profiles (បង្កើតតាម SECURITY-SETUP.md)។ បើគ្មាន → _profile=null
+  async function _fetchProfile() {
+    if (!_session || !_session.user) { _profile = null; return null; }
+    try {
+      var r = await _sb.from("profiles").select("role, full_name, homeroom_class").eq("id", _session.user.id).maybeSingle();
+      _profile = r.error ? null : r.data;
+    } catch (e) { _profile = null; }
+    return _profile;
+  }
 
   function _reveal(ids) {
     (ids || ["main-ui"]).forEach(function (id) {
@@ -69,7 +80,8 @@
     return res.value || null;
   }
 
-  // ការពារទំព័រ៖ បើមាន session រួច → បន្ត; បើអត់ → សុំ login
+  // ការពារទំព័រ៖ បើមាន session រួច → បន្ត; បើអត់ → សុំ login។
+  // opts.roles = បញ្ជី role អនុញ្ញាត (ឧ. ['admin'] ឬ ['admin','teacher'])។ បើគ្មាន → គ្រាន់តែ login គ្រប់គ្រាន់។
   async function protect(opts) {
     opts = opts || {};
     try {
@@ -80,24 +92,42 @@
     while (!_session) {
       _session = await _login();
     }
+    await _fetchProfile();
+
+    // ពិនិត្យ role
+    if (opts.roles && opts.roles.length) {
+      var role = _profile && _profile.role;
+      if (!role || opts.roles.indexOf(role) === -1) {
+        await Swal.fire({
+          icon: "error",
+          title: "គ្មានសិទ្ធិចូល",
+          html: role
+            ? ("role របស់អ្នកគឺ <b>" + role + "</b> — ទំព័រនេះសម្រាប់ <b>" + opts.roles.join(" / ") + "</b> ប៉ុណ្ណោះ។")
+            : "គណនីរបស់អ្នកមិនទាន់មាន role (profiles)។ សូមទាក់ទង admin។",
+          confirmButtonText: "ត្រឡប់ទៅទំព័រដើម"
+        });
+        location.href = "index.html";
+        return null;
+      }
+    }
 
     _reveal(opts.reveal || ["main-ui"]);
     if (typeof opts.onReady === "function") opts.onReady(_session);
     return _session;
   }
 
-  // access_token របស់ user ដែលចូល (ឬ anon key បើមិនទាន់ចូល) — ប្រើពេល RLS ត្រូវការ token
-  // ពិនិត្យ session ដែលមានស្រាប់ (មិន prompt) — សម្រាប់ home page បង្ហាញ/លាក់ menu admin
+  // ពិនិត្យ session ដែលមានស្រាប់ (មិន prompt) + ទាញ role — សម្រាប់ home page បង្ហាញ menu តាម role
   async function currentSession() {
     try { var got = await _sb.auth.getSession(); _session = got.data.session; }
     catch (e) { _session = null; }
+    await _fetchProfile();
     return _session;
   }
 
-  // បើកផ្ទាំង login ដោយផ្ទាល់ (សម្រាប់ប៊ូតុង "ចូលរដ្ឋបាល" នៅ home, cancel បាន) — ត្រឡប់ session ឬ null
+  // បើកផ្ទាំង login ដោយផ្ទាល់ (ប៊ូតុង home, cancel បាន) + ទាញ role — ត្រឡប់ session ឬ null
   async function promptLogin() {
     var s = await _login(true);
-    if (s) _session = s;
+    if (s) { _session = s; await _fetchProfile(); }
     return s;
   }
 
@@ -116,10 +146,15 @@
 
   function user() { return _session && _session.user ? _session.user : null; }
 
+  function role() { return (_profile && _profile.role) || null; }
+  function profile() { return _profile; }
+
   global.AdminAuth = {
     protect: protect,
     currentSession: currentSession,
     promptLogin: promptLogin,
+    role: role,
+    profile: profile,
     token: token,
     authHeaders: authHeaders,
     logout: logout,

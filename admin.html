@@ -287,7 +287,7 @@
         // ==========================================
         // 🔒 ចូលរដ្ឋបាលដោយ Supabase Auth (ជំនួសពាក្យសម្ងាត់ hardcode)
         window.addEventListener('DOMContentLoaded', () => {
-            AdminAuth.protect({ reveal: ['admin-controls'], onReady: async () => {
+            AdminAuth.protect({ roles: ['admin'], reveal: ['admin-controls'], onReady: async () => {
                 await ensureConfigLoaded();
             }});
         });

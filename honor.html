@@ -296,7 +296,7 @@
 
         // 🔒 ចូលរដ្ឋបាលដោយ Supabase Auth (ជំនួសពាក្យសម្ងាត់ hardcode)
         document.addEventListener("DOMContentLoaded", () => {
-            AdminAuth.protect({ onReady: () => {
+            AdminAuth.protect({ roles: ['admin','teacher'], onReady: () => {
                 document.body.style.backgroundColor = "#e2e8f0";
             }});
         });
