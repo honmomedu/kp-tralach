@@ -4,229 +4,307 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">ទំព័រដើម - ស្វាគមន៍</title>
-    
-    <link href="dist/tailwind.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600;700;900&family=Moul&display=swap" rel="stylesheet">
-    
-    <style>
-        :root { --main-blue: #003399; --main-red: #cc0000; }
-        body { font-family: 'Kantumruy Pro', sans-serif; background-color: #f8fafc; color: #334155; }
-        .moul-font { font-family: 'Moul', serif; }
-        
-        /* Navigation */
-        .nav-bar { background-color: var(--main-blue); border-bottom: 4px solid var(--main-red); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 50;}
-        .nav-link { padding: 16px 20px; font-weight: 700; color: white; transition: background 0.3s; display: block; font-size: 15px;}
-        @media (min-width: 1024px) { .nav-link { display: inline-block; } } /* Changed to lg for better tablet fit */
-        .nav-link:hover { background-color: #002266; }
-        .nav-link.active { background-color: var(--main-red); }
 
-        .service-card { transition: all 0.3s ease; }
-        .service-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: var(--main-blue); }
-        .service-card:hover svg { color: var(--main-blue); }
-        
-        .img-wrapper { overflow: hidden; }
-        .img-wrapper img { transition: transform 0.5s ease; }
-        .article-card:hover .img-wrapper img { transform: scale(1.05); }
+    <link href="dist/tailwind.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700;800;900&family=Moul&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --navy:#003399; --navy-deep:#081334; --gold:#d4af37; --red:#cc0000; }
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            color: #1e293b;
+            background-color: #f6f8fc;
+            background-image:
+                radial-gradient(900px 500px at 100% -5%, rgba(0,51,153,0.06), transparent 60%),
+                radial-gradient(700px 500px at -10% 10%, rgba(212,175,55,0.07), transparent 55%);
+        }
+        .moul-font { font-family: 'Moul', serif; }
+
+        /* Glass navigation */
+        .glass-nav { background: rgba(255,255,255,0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(8,19,52,0.06); }
+        .nav-link { position: relative; padding: 8px 14px; font-weight: 600; color: #0d1f4d; border-radius: 10px; font-size: 15px; transition: all .25s ease; }
+        .nav-link::after { content:''; position:absolute; left:14px; right:14px; bottom:4px; height:2px; background:linear-gradient(90deg,var(--navy),var(--gold)); transform:scaleX(0); transform-origin:left; transition:transform .25s ease; border-radius:2px; }
+        .nav-link:hover { color: var(--navy); }
+        .nav-link:hover::after { transform: scaleX(1); }
+        .nav-link.active { color:#fff; background: linear-gradient(135deg,var(--navy),#0d1f4d); box-shadow:0 6px 16px -6px rgba(0,51,153,.6); }
+        .nav-link.active::after { display:none; }
+
+        /* Hero */
+        .hero-overlay { background: linear-gradient(180deg, rgba(8,19,52,.55) 0%, rgba(8,19,52,.78) 60%, rgba(8,19,52,.92) 100%); }
+        .hero-pattern { background-image: radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px); background-size: 22px 22px; }
+        .crest-ring { box-shadow: 0 0 0 3px var(--gold), 0 0 0 9px rgba(212,175,55,.25), 0 18px 40px -12px rgba(0,0,0,.6); }
+
+        /* Cards */
+        .svc-card { transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, border-color .3s ease; }
+        .svc-card:hover { transform: translateY(-8px); box-shadow: 0 22px 48px -18px rgba(8,19,52,.35); border-color: rgba(0,51,153,.35); }
+        .svc-card:hover .svc-ico { transform: scale(1.08) rotate(-3deg); }
+        .svc-ico { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+
+        .news-card { transition: transform .3s ease, box-shadow .3s ease; }
+        .news-card:hover { transform: translateY(-6px); box-shadow: 0 22px 44px -20px rgba(8,19,52,.35); }
+        .news-card:hover .news-img { transform: scale(1.06); }
+        .news-img { transition: transform .6s ease; }
+
+        .feat-card:hover .feat-img { transform: scale(1.04); }
+        .feat-img { transition: transform .8s ease; }
+
+        .cta-primary { background: linear-gradient(135deg,#d4af37,#f2d57e); color:#081334; box-shadow:0 10px 24px -8px rgba(212,175,55,.7); transition: transform .25s ease, box-shadow .25s ease; }
+        .cta-primary:hover { transform: translateY(-2px); box-shadow:0 16px 30px -10px rgba(212,175,55,.85); }
+        .cta-ghost { background: rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.35); color:#fff; backdrop-filter: blur(6px); transition: all .25s ease; }
+        .cta-ghost:hover { background: rgba(255,255,255,.20); transform: translateY(-2px); }
+
+        .section-eyebrow { letter-spacing:.18em; }
     </style>
 </head>
 <body>
 
-    <!-- 🌟 Header Banner (Responsive Padding & Typography) -->
-    <header class="relative bg-cover bg-center bg-no-repeat" style="background-image: url('https://i.ibb.co/n8fZ33D6/photo-2025-12-25-15-56-18.jpg');">
-        <div class="absolute inset-0 bg-[#002266]/85"></div>
-        <div class="relative max-w-7xl mx-auto px-4 py-8 md:py-10 lg:py-12 flex flex-col md:flex-row items-center gap-4 md:gap-6 lg:gap-8">
-            
-            <!-- ឡូហ្គោសាលា (បង្ហាញលើ iPad & Desktop) -->
-            <div class="hidden md:block w-24 h-24 lg:w-32 lg:h-32 bg-white rounded-full p-1 lg:p-1.5 shadow-[0_0_20px_rgba(255,255,255,0.2)] flex-shrink-0 border-2 border-yellow-400">
-                <img id="desktop-logo" src="https://i.ibb.co/XZ1mpn5R/Logo-04.png" alt="Logo" class="w-full h-full object-contain rounded-full">
-            </div>
-            
-            <!-- អក្សរចំណងជើង -->
-            <div class="flex flex-col items-center md:items-start justify-center text-center md:text-left w-full">
-                <h2 id="header-ministry" class="font-bold text-lg md:text-xl lg:text-3xl text-yellow-400 mb-1 lg:mb-2 drop-shadow-md tracking-wider uppercase">ក្រសួងអប់រំ យុវជន និងកីឡា</h2>
-                <h1 id="header-school-name" class="moul-font text-[19px] md:text-2xl lg:text-4xl text-white drop-shadow-lg leading-loose md:leading-relaxed">...</h1>
-                <h2 class="font-bold text-lg md:text-xl lg:text-3xl text-yellow-400 mt-1 lg:mt-2 drop-shadow-md tracking-wider uppercase">សូមស្វាគមន៍!</h2>
-            </div>
-            
-        </div>
-    </header>
+    <!-- 🎀 Top accent ribbon -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-[#003399] via-[#d4af37] to-[#cc0000]"></div>
 
-    <!-- 🌟 Navigation Menu -->
-    <nav class="nav-bar">
-        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center h-[64px] lg:h-auto">
-            
-            <!-- Mobile & iPad Portrait View -->
-            <div class="flex w-full justify-between items-center lg:hidden">
-                <a href="index.html" class="flex items-center gap-2 md:gap-3">
-                    <div class="w-10 h-10 md:w-12 md:h-12 bg-white rounded-full p-0.5 border-2 border-yellow-400 flex-shrink-0 shadow-md">
-                        <img id="mobile-logo" src="https://i.ibb.co/XZ1mpn5R/Logo-04.png" alt="Logo" class="w-full h-full object-contain rounded-full">
-                    </div>
-                    <span id="mobile-school-name" class="moul-font text-white text-[12px] md:text-[14px] tracking-wide drop-shadow-sm line-clamp-1">...</span>
+    <!-- ℹ️ Utility bar -->
+    <div class="hidden md:block bg-[#081334] text-slate-300">
+        <div class="max-w-7xl mx-auto px-4 h-10 flex items-center justify-between text-[12.5px] font-medium">
+            <div class="flex items-center gap-6">
+                <a href="mailto:info@kp-tralach.org" class="flex items-center gap-2 hover:text-gold-light transition">
+                    <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    info@kp-tralach.org
                 </a>
-                <button id="mobile-menu-btn" class="text-white focus:outline-none p-2 -mr-2">
-                    <svg class="w-7 h-7 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                </button>
+                <span class="hidden lg:flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    ស្រុកកំពង់ត្រឡាច ខេត្តកំពង់ឆ្នាំង
+                </span>
             </div>
-            
-            <!-- Desktop Menu (lg and up) -->
-            <div id="desktop-menu" class="hidden lg:flex flex-wrap w-full justify-between items-center">
-                <div>
-                    <a href="index.html" class="nav-link active moul-font">ទំព័រដើម</a>
-                    <a href="student.html" class="nav-link">លទ្ធផលសិក្សាទូទៅ</a>
-                    <a href="bac2.html" class="nav-link">ស្តង់ដារបាក់ឌុប</a>
-                    <a href="admin.html" class="nav-link">កិច្ចការរដ្ឋបាល</a>
-                    <a href="report.html" class="nav-link">របាយការណ៍សាលា</a>
-                </div>
+            <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                ឆ្នាំសិក្សា ២០២៥ - ២០២៦
             </div>
         </div>
-        
-        <!-- Mobile Dropdown -->
-        <div id="mobile-menu" class="hidden flex-col bg-[#002266] lg:hidden border-t border-blue-800 shadow-xl">
-            <a href="index.html" class="nav-link active moul-font">ទំព័រដើម</a>
-            <a href="student.html" class="nav-link border-t border-blue-800/50">លទ្ធផលសិក្សាទូទៅ</a>
-            <a href="bac2.html" class="nav-link border-t border-blue-800/50">ស្តង់ដារបាក់ឌុប</a>
-            <a href="admin.html" class="nav-link border-t border-blue-800/50">កិច្ចការរដ្ឋបាល</a>
-            <a href="report.html" class="nav-link border-t border-blue-800/50">របាយការណ៍សាលា</a>
+    </div>
+
+    <!-- 🧭 Navigation -->
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-[68px]">
+            <!-- Brand -->
+            <a href="index.html" class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 bg-white rounded-full p-0.5 border border-gold-400/60 shadow-sm flex-shrink-0">
+                    <img id="mobile-logo" src="https://i.ibb.co/XZ1mpn5R/Logo-04.png" alt="Logo" class="w-full h-full object-contain rounded-full">
+                </div>
+                <span id="mobile-school-name" class="moul-font text-[#0d1f4d] text-[13px] sm:text-[15px] leading-tight truncate max-w-[180px] sm:max-w-none">វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច</span>
+            </a>
+
+            <!-- Desktop links -->
+            <div id="desktop-menu" class="hidden lg:flex items-center gap-1">
+                <a href="index.html" class="nav-link active">ទំព័រដើម</a>
+                <a href="student.html" class="nav-link">លទ្ធផលសិក្សា</a>
+                <a href="bac2.html" class="nav-link">ស្តង់ដារបាក់ឌុប</a>
+                <a href="admin.html" class="nav-link">កិច្ចការរដ្ឋបាល</a>
+                <a href="report.html" class="nav-link">របាយការណ៍</a>
+            </div>
+
+            <!-- Mobile button -->
+            <button id="mobile-menu-btn" class="lg:hidden text-[#0d1f4d] p-2 -mr-2 rounded-lg hover:bg-slate-100 transition" aria-label="Menu">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </div>
+
+        <!-- Mobile dropdown -->
+        <div id="mobile-menu" class="hidden flex-col lg:hidden px-4 pb-4 gap-1 bg-white/95 backdrop-blur border-t border-slate-100">
+            <a href="index.html" class="nav-link active mt-2">ទំព័រដើម</a>
+            <a href="student.html" class="nav-link">លទ្ធផលសិក្សា</a>
+            <a href="bac2.html" class="nav-link">ស្តង់ដារបាក់ឌុប</a>
+            <a href="admin.html" class="nav-link">កិច្ចការរដ្ឋបាល</a>
+            <a href="report.html" class="nav-link">របាយការណ៍</a>
         </div>
     </nav>
 
-    <!-- 🌟 Main Content (Grid layout adapting to Desktop, iPad, Mobile) -->
-    <main class="max-w-7xl mx-auto px-4 py-6 md:py-8 lg:py-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
-            
-            <!-- Left Side: Hero Dynamic Content (takes 8 cols on Desktop) -->
-            <a id="hero-link" href="#" class="lg:col-span-8 relative rounded-2xl overflow-hidden shadow-lg group block h-[300px] md:h-[400px] lg:h-[450px]">
-                <img id="hero-img" src="" class="w-full h-full object-cover bg-slate-200 transition-transform duration-700 group-hover:scale-105" alt="Cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#001a4d] via-[#001a4d]/60 to-transparent flex flex-col justify-end p-5 md:p-8">
-                    <span id="hero-date" class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full w-max mb-3 shadow-md">កំពុងដំណើរការ...</span>
-                    <h2 id="hero-title" class="moul-font text-lg md:text-2xl lg:text-3xl text-white mb-2 md:mb-3 leading-relaxed drop-shadow-md line-clamp-2">សូមរង់ចាំបន្តិច...</h2>
-                    <p id="hero-desc" class="text-gray-200 line-clamp-2 text-[13px] md:text-base leading-loose mb-3">...</p>
-                    <span class="text-yellow-400 text-[13px] md:text-sm font-bold inline-flex items-center gap-1 group-hover:underline w-max transition-all group-hover:gap-2">
-                        អានបន្ត <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                    </span>
-                </div>
-            </a>
+    <!-- 🏛️ Hero identity -->
+    <header class="relative overflow-hidden">
+        <img src="https://i.ibb.co/n8fZ33D6/photo-2025-12-25-15-56-18.jpg" alt="" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 hero-overlay"></div>
+        <div class="absolute inset-0 hero-pattern opacity-60"></div>
+        <!-- floating glows -->
+        <div class="absolute -top-20 -right-16 w-72 h-72 rounded-full bg-gold-500/20 blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-10 w-72 h-72 rounded-full bg-[#003399]/40 blur-3xl"></div>
 
-            <!-- Right Side: Quick Services (takes 4 cols on Desktop) -->
-            <div class="lg:col-span-4 flex flex-col">
-                <div class="border-b-2 border-main-blue mb-4 pb-2">
-                    <h3 class="moul-font text-base md:text-lg text-main-blue">សេវាសាលារៀន៖</h3>
-                </div>
-                
-                <!-- 🌟 Responsive Grid for Buttons: 
-                     Mobile: 2 cols, iPad: 4 cols (horizontal), Desktop: 2 cols -->
-                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-3 md:gap-4 h-full">
-                    <a href="student.html" class="service-card bg-white border border-gray-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2 md:gap-3">
-                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-700">
-                            <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                        </div>
-                        <span class="font-bold text-[13px] md:text-sm text-gray-700">ពិនិត្យលទ្ធផល</span>
-                    </a>
-                    <a href="admin.html" class="service-card bg-white border border-gray-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2 md:gap-3">
-                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-700">
-                            <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477-4.5 1.253"></path></svg>
-                        </div>
-                        <span class="font-bold text-[13px] md:text-sm text-gray-700">ទាញឯកសារ</span>
-                    </a>
-                    <a href="report.html" class="service-card bg-white border border-gray-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2 md:gap-3">
-                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-700">
-                            <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
-                        </div>
-                        <span class="font-bold text-[13px] md:text-sm text-gray-700">របាយការណ៍</span>
-                    </a>
-                    <a href="#" class="service-card bg-white border border-gray-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2 md:gap-3">
-                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-700">
-                            <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                        </div>
-                        <span class="font-bold text-[13px] md:text-sm text-gray-700">ទំនាក់ទំនង</span>
-                    </a>
-                </div>
+        <div class="relative max-w-7xl mx-auto px-4 py-14 md:py-20 lg:py-24 flex flex-col items-center text-center">
+            <div class="w-24 h-24 lg:w-28 lg:h-28 bg-white rounded-full p-1.5 crest-ring animate-float-slow mb-6">
+                <img id="desktop-logo" src="https://i.ibb.co/XZ1mpn5R/Logo-04.png" alt="Logo" class="w-full h-full object-contain rounded-full">
+            </div>
+
+            <span class="section-eyebrow text-gold-light font-bold text-[12px] md:text-sm uppercase mb-3 inline-flex items-center gap-2">
+                <span class="w-6 h-px bg-gold-400"></span>
+                ក្រសួងអប់រំ យុវជន និងកីឡា
+                <span class="w-6 h-px bg-gold-400"></span>
+            </span>
+
+            <h1 id="header-school-name" class="moul-font text-white text-2xl md:text-4xl lg:text-5xl leading-[1.6] md:leading-[1.5] drop-shadow-xl max-w-4xl">វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច</h1>
+
+            <p class="text-slate-200 text-sm md:text-lg mt-5 max-w-2xl leading-loose">
+                ប្រព័ន្ធគ្រប់គ្រងលទ្ធផលសិក្សាឌីជីថល — ឆ្លុះបញ្ចាំងពីគុណភាព តម្លាភាព និងភាពទំនើបនៃការអប់រំ
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 md:gap-4 mt-8">
+                <a href="student.html" class="cta-primary px-6 py-3 rounded-xl font-bold text-sm md:text-base inline-flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    ពិនិត្យលទ្ធផលសិក្សា
+                </a>
+                <a href="report.html" class="cta-ghost px-6 py-3 rounded-xl font-bold text-sm md:text-base inline-flex items-center gap-2">
+                    របាយការណ៍សាលា
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                </a>
             </div>
         </div>
-    </main>
+    </header>
 
-    <!-- 🌟 Dynamic Content Section (News & Video) -->
-    <section class="max-w-7xl mx-auto px-4 py-4 mb-10 md:mb-16">
-        <div class="border-b-2 border-main-blue mb-6 pb-2 flex justify-between items-end">
-            <h3 class="moul-font text-lg md:text-xl text-main-blue">ព័ត៌មាន និងព្រឹត្តិការណ៍សំខាន់ៗ</h3>
-        </div>
-        
-        <!-- Grid layout: Mobile 1 col, iPad 2 cols, Desktop 3 cols -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            
-            <article class="article-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col h-full hover:shadow-md transition-shadow">
-                <div class="img-wrapper h-48 md:h-52 w-full bg-slate-100"><img id="news1-img" src="" class="w-full h-full object-cover"></div>
-                <div class="p-5 flex flex-col flex-grow">
-                    <p id="news1-date" class="text-[11px] md:text-xs text-blue-600 font-bold mb-2">...</p>
-                    <h4 id="news1-title" class="font-bold text-[15px] md:text-[16px] leading-relaxed text-gray-800 mb-2 line-clamp-2">...</h4>
-                    <p id="news1-desc" class="text-[13px] md:text-sm text-gray-600 line-clamp-3 leading-loose mb-4">...</p>
-                    <a id="news1-link" href="#" class="mt-auto text-[#003399] text-[13px] font-black hover:underline inline-flex items-center gap-1 w-max">អានបន្ត <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a>
+    <!-- ⚡ Quick services (overlapping) -->
+    <section class="max-w-7xl mx-auto px-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 -mt-10 md:-mt-12 relative z-10">
+            <!-- Results -->
+            <a href="student.html" class="svc-card group bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col gap-3 shadow-soft">
+                <div class="svc-ico w-12 h-12 rounded-xl bg-gradient-to-br from-[#003399] to-[#0d1f4d] text-white flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
                 </div>
-            </article>
-
-            <article class="article-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col h-full hover:shadow-md transition-shadow">
-                <div class="img-wrapper h-48 md:h-52 w-full bg-slate-100"><img id="news2-img" src="" class="w-full h-full object-cover"></div>
-                <div class="p-5 flex flex-col flex-grow">
-                    <p id="news2-date" class="text-[11px] md:text-xs text-blue-600 font-bold mb-2">...</p>
-                    <h4 id="news2-title" class="font-bold text-[15px] md:text-[16px] leading-relaxed text-gray-800 mb-2 line-clamp-2">...</h4>
-                    <p id="news2-desc" class="text-[13px] md:text-sm text-gray-600 line-clamp-3 leading-loose mb-4">...</p>
-                    <a id="news2-link" href="#" class="mt-auto text-[#003399] text-[13px] font-black hover:underline inline-flex items-center gap-1 w-max">អានបន្ត <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a>
+                <div>
+                    <h3 class="font-bold text-[15px] text-[#0d1f4d]">ពិនិត្យលទ្ធផល</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">លទ្ធផលប្រចាំខែ និងឆមាស</p>
                 </div>
-            </article>
-
-            <!-- Video makes full width on iPad, but 3rd col on Desktop -->
-            <article class="md:col-span-2 lg:col-span-1 bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col h-full hover:shadow-md transition-shadow">
-                <iframe id="video-frame" class="w-full h-56 md:h-64 lg:h-52 bg-slate-100" src="" frameborder="0" allowfullscreen></iframe>
-                <div class="p-5 flex-grow bg-slate-50 border-t border-gray-100">
-                    <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-1 rounded uppercase tracking-wider">Video</span>
-                    <h4 id="video-title" class="font-bold text-[14px] md:text-[15px] leading-relaxed text-gray-800 mb-2 mt-3 line-clamp-2">...</h4>
+                <span class="text-[#003399] text-[13px] font-bold inline-flex items-center gap-1 mt-auto group-hover:gap-2 transition-all">ចូលមើល <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></span>
+            </a>
+            <!-- Bac2 -->
+            <a href="bac2.html" class="svc-card group bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col gap-3 shadow-soft">
+                <div class="svc-ico w-12 h-12 rounded-xl bg-gradient-to-br from-[#cc0000] to-[#7f1d1d] text-white flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12 12 0 0121 12.083 11.955 11.955 0 0112 21a11.955 11.955 0 01-9-8.917A11.99 11.99 0 0112 14z"/></svg>
                 </div>
-            </article>
+                <div>
+                    <h3 class="font-bold text-[15px] text-[#0d1f4d]">ស្តង់ដារបាក់ឌុប</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">លំហាត់ និងគំរូប្រឡង</p>
+                </div>
+                <span class="text-[#003399] text-[13px] font-bold inline-flex items-center gap-1 mt-auto group-hover:gap-2 transition-all">ចូលមើល <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></span>
+            </a>
+            <!-- Admin -->
+            <a href="admin.html" class="svc-card group bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col gap-3 shadow-soft">
+                <div class="svc-ico w-12 h-12 rounded-xl bg-gradient-to-br from-[#d4af37] to-[#a37d12] text-white flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-[15px] text-[#0d1f4d]">ទាញឯកសារ</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">កិច្ចការរដ្ឋបាលសាលា</p>
+                </div>
+                <span class="text-[#003399] text-[13px] font-bold inline-flex items-center gap-1 mt-auto group-hover:gap-2 transition-all">ចូលមើល <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></span>
+            </a>
+            <!-- Report -->
+            <a href="report.html" class="svc-card group bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col gap-3 shadow-soft">
+                <div class="svc-ico w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-[15px] text-[#0d1f4d]">របាយការណ៍</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">ស្ថិតិ និងសមិទ្ធផល</p>
+                </div>
+                <span class="text-[#003399] text-[13px] font-bold inline-flex items-center gap-1 mt-auto group-hover:gap-2 transition-all">ចូលមើល <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></span>
+            </a>
         </div>
     </section>
 
-    <!-- 🌟 Footer (រចនាបថពេញលេញ Responsive) -->
-    <footer class="bg-[#0a1128] text-slate-300 pt-12 pb-8 border-t-4 border-main-red mt-10">
-        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 md:gap-8 text-sm">
-            
-            <!-- ផ្នែកទី ១: គណៈគ្រប់គ្រង (lg: 5 ជួរ) -->
+    <!-- 📰 News & Events -->
+    <main class="max-w-7xl mx-auto px-4 py-12 md:py-16">
+        <div class="flex items-end justify-between mb-7 md:mb-9">
+            <div>
+                <span class="section-eyebrow text-[#003399] font-bold text-[12px] uppercase">ព័ត៌មានថ្មីៗ</span>
+                <h2 class="moul-font text-xl md:text-2xl text-[#0d1f4d] mt-1">ព័ត៌មាន និងព្រឹត្តិការណ៍សំខាន់ៗ</h2>
+            </div>
+            <span class="hidden md:block h-1 flex-1 mx-6 bg-gradient-to-r from-[#003399]/20 to-transparent rounded-full"></span>
+        </div>
+
+        <!-- Featured (dynamic hero) -->
+        <a id="hero-link" href="#" class="feat-card group block relative rounded-3xl overflow-hidden shadow-soft h-[320px] md:h-[420px] mb-7 md:mb-9">
+            <img id="hero-img" src="" alt="" class="feat-img absolute inset-0 w-full h-full object-cover bg-slate-200">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#081334] via-[#081334]/70 to-transparent"></div>
+            <div class="absolute inset-0 flex flex-col justify-end p-6 md:p-10">
+                <span id="hero-date" class="bg-[#cc0000] text-white text-[11px] md:text-xs font-bold px-3 py-1.5 rounded-full w-max mb-4 shadow-lg">កំពុងដំណើរការ...</span>
+                <h3 id="hero-title" class="moul-font text-white text-lg md:text-3xl leading-relaxed md:leading-relaxed drop-shadow-lg max-w-3xl line-clamp-2">សូមរង់ចាំបន្តិច...</h3>
+                <p id="hero-desc" class="text-slate-200 text-[13px] md:text-base leading-loose mt-3 max-w-2xl line-clamp-2">...</p>
+                <span class="text-gold-light text-sm font-bold inline-flex items-center gap-2 mt-5 w-max group-hover:gap-3 transition-all">
+                    អានបន្ត <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                </span>
+            </div>
+        </a>
+
+        <!-- News grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
+            <!-- News 1 -->
+            <article class="news-card bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm flex flex-col">
+                <div class="overflow-hidden h-48 bg-slate-100"><img id="news1-img" src="" alt="" class="news-img w-full h-full object-cover"></div>
+                <div class="p-5 flex flex-col flex-grow">
+                    <p id="news1-date" class="text-[11px] text-[#003399] font-bold mb-2">...</p>
+                    <h4 id="news1-title" class="font-bold text-[15px] leading-relaxed text-[#0d1f4d] mb-2 line-clamp-2">...</h4>
+                    <p id="news1-desc" class="text-[13px] text-slate-600 leading-loose line-clamp-3 mb-4">...</p>
+                    <a id="news1-link" href="#" class="mt-auto text-[#003399] text-[13px] font-bold inline-flex items-center gap-1 w-max hover:gap-2 transition-all">អានបន្ត <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></a>
+                </div>
+            </article>
+            <!-- News 2 -->
+            <article class="news-card bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm flex flex-col">
+                <div class="overflow-hidden h-48 bg-slate-100"><img id="news2-img" src="" alt="" class="news-img w-full h-full object-cover"></div>
+                <div class="p-5 flex flex-col flex-grow">
+                    <p id="news2-date" class="text-[11px] text-[#003399] font-bold mb-2">...</p>
+                    <h4 id="news2-title" class="font-bold text-[15px] leading-relaxed text-[#0d1f4d] mb-2 line-clamp-2">...</h4>
+                    <p id="news2-desc" class="text-[13px] text-slate-600 leading-loose line-clamp-3 mb-4">...</p>
+                    <a id="news2-link" href="#" class="mt-auto text-[#003399] text-[13px] font-bold inline-flex items-center gap-1 w-max hover:gap-2 transition-all">អានបន្ត <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></a>
+                </div>
+            </article>
+            <!-- Video -->
+            <article class="news-card bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm flex flex-col md:col-span-2 lg:col-span-1">
+                <div class="relative">
+                    <iframe id="video-frame" class="w-full h-52 bg-slate-900" src="" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <div class="p-5 bg-slate-50 border-t border-slate-100 flex-grow">
+                    <span class="bg-red-100 text-[#cc0000] text-[10px] font-black px-2.5 py-1 rounded uppercase tracking-wider">▶ វីដេអូ</span>
+                    <h4 id="video-title" class="font-bold text-[14px] leading-relaxed text-[#0d1f4d] mt-3 line-clamp-2">...</h4>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- 🏫 Footer -->
+    <footer class="relative bg-[#081334] text-slate-300 mt-6 overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-[#003399] via-[#d4af37] to-[#cc0000]"></div>
+        <div class="absolute -top-16 right-10 w-64 h-64 rounded-full bg-[#003399]/30 blur-3xl"></div>
+        <div class="relative max-w-7xl mx-auto px-4 pt-14 pb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 text-sm">
+            <!-- Management -->
             <div class="lg:col-span-5 md:pr-6">
-                <h4 class="moul-font text-yellow-400 text-base md:text-lg mb-4 md:mb-5 border-b border-slate-700/60 pb-2 inline-block">គណៈគ្រប់គ្រងសាលា</h4>
+                <h4 class="moul-font text-gold-light text-base md:text-lg mb-5 inline-block border-b border-white/15 pb-2">គណៈគ្រប់គ្រងសាលា</h4>
                 <ul class="space-y-4 leading-relaxed text-[13px] md:text-sm">
-                    <li><span class="font-bold text-white text-[14px]">លោក នី ម៉ៅ</span> (នាយកសាលា)<br> <span class="text-blue-400 font-bold tracking-wider">Tel: +855 76 647 8888</span></li>
-                    <li><span class="font-bold text-white text-[14px]">លោក ណៃ កាណុល</span> (នាយករងរដ្ឋបាល)<br> <span class="text-blue-400 font-bold tracking-wider">Tel: +855 17 821 588</span></li>
-                    <li><span class="font-bold text-white text-[14px]">លោកស្រី ណាក សំណាង</span> (នាយិការងបច្ចេកទេស)<br> <span class="text-blue-400 font-bold tracking-wider">Tel: +855 12 925 739</span></li>
-                    <li><span class="font-bold text-white text-[14px]">លោក ហុន ម៉ុម</span> (ជំនួយការបច្ចេកទេស ICT)<br> <span class="text-blue-400 font-bold tracking-wider">Tel: +855 016 476 664</span></li>
+                    <li><span class="font-bold text-white text-[14px]">លោក នី ម៉ៅ</span> (នាយកសាលា)<br><span class="text-blue-300 font-semibold tracking-wide">Tel: +855 76 647 8888</span></li>
+                    <li><span class="font-bold text-white text-[14px]">លោក ណៃ កាណុល</span> (នាយករងរដ្ឋបាល)<br><span class="text-blue-300 font-semibold tracking-wide">Tel: +855 17 821 588</span></li>
+                    <li><span class="font-bold text-white text-[14px]">លោកស្រី ណាក សំណាង</span> (នាយិការងបច្ចេកទេស)<br><span class="text-blue-300 font-semibold tracking-wide">Tel: +855 12 925 739</span></li>
+                    <li><span class="font-bold text-white text-[14px]">លោក ហុន ម៉ុម</span> (ជំនួយការបច្ចេកទេស ICT)<br><span class="text-blue-300 font-semibold tracking-wide">Tel: +855 16 476 664</span></li>
                 </ul>
             </div>
-            
-            <!-- ផ្នែកទី ២: ម៉ោងធ្វើការ (lg: 3 ជួរ) -->
-            <div class="lg:col-span-3 lg:px-4">
-                <h4 class="moul-font text-yellow-400 text-base md:text-lg mb-4 md:mb-5 border-b border-slate-700/60 pb-2 inline-block">ម៉ោងធ្វើការ</h4>
-                <p class="mb-4 text-[14px] md:text-[15px] text-white font-bold">ចន្ទ ដល់ សៅរ៍</p>
-                <div class="space-y-3 font-bold text-[13px] md:text-sm">
-                    <p class="flex items-center gap-3"><span class="bg-slate-800 text-slate-300 px-3 py-1.5 rounded w-16 text-center">ព្រឹក</span> ០៧:០០ - ១១:០០</p>
-                    <p class="flex items-center gap-3"><span class="bg-slate-800 text-slate-300 px-3 py-1.5 rounded w-16 text-center">រសៀល</span> ១៣:០០ - ១៧:០០</p>
+            <!-- Hours -->
+            <div class="lg:col-span-3">
+                <h4 class="moul-font text-gold-light text-base md:text-lg mb-5 inline-block border-b border-white/15 pb-2">ម៉ោងធ្វើការ</h4>
+                <p class="mb-4 text-[15px] text-white font-bold">ចន្ទ ដល់ សៅរ៍</p>
+                <div class="space-y-3 font-semibold text-[13px] md:text-sm">
+                    <p class="flex items-center gap-3"><span class="bg-white/10 text-slate-200 px-3 py-1.5 rounded-lg w-16 text-center">ព្រឹក</span> ០៧:០០ - ១១:០០</p>
+                    <p class="flex items-center gap-3"><span class="bg-white/10 text-slate-200 px-3 py-1.5 rounded-lg w-16 text-center">រសៀល</span> ១៣:០០ - ១៧:០០</p>
                 </div>
             </div>
-            
-            <!-- ផ្នែកទី ៣: អាសយដ្ឋាន (lg: 4 ជួរ) -->
-            <div class="md:col-span-2 lg:col-span-4 lg:pl-6">
-                <h4 class="moul-font text-yellow-400 text-base md:text-lg mb-4 md:mb-5 border-b border-slate-700/60 pb-2 inline-block">អាសយដ្ឋាន</h4>
+            <!-- Address -->
+            <div class="md:col-span-2 lg:col-span-4">
+                <h4 class="moul-font text-gold-light text-base md:text-lg mb-5 inline-block border-b border-white/15 pb-2">អាសយដ្ឋាន</h4>
                 <p class="leading-loose text-[13px] md:text-[14px] text-slate-300 flex items-start gap-2">
-                    <svg class="w-5 h-5 text-red-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <svg class="w-5 h-5 text-[#ff6b6b] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     <span>ភូមិសាលាលេខប្រាំ ឃុំអូរឫស្សី<br>ស្រុកកំពង់ត្រឡាច ខេត្តកំពង់ឆ្នាំង</span>
                 </p>
-                <p class="mt-5 font-bold text-[13px] md:text-[14px] text-slate-400 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                    <a href="mailto:info@kp-tralach.org" class="text-blue-400 hover:text-white transition">info@kp-tralach.org</a>
-                </p>
+                <a href="mailto:info@kp-tralach.org" class="mt-5 font-semibold text-[13px] md:text-[14px] text-blue-300 hover:text-white transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    info@kp-tralach.org
+                </a>
             </div>
         </div>
-        
-        <!-- រក្សាសិទ្ធិ -->
-        <div class="max-w-7xl mx-auto px-4 mt-10 md:mt-12 pt-6 border-t border-slate-800/60 text-center text-[11px] md:text-xs text-slate-500 tracking-wider font-bold">
-            &copy; ២០២៦ រក្សាសិទ្ធិដោយ វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច. រៀបចំដោយផ្នែក ICT.
+        <div class="relative max-w-7xl mx-auto px-4 mt-8 pt-6 border-t border-white/10 text-center text-[11px] md:text-xs text-slate-400 tracking-wide font-semibold">
+            &copy; ២០២៦ រក្សាសិទ្ធិដោយ វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច · រៀបចំដោយផ្នែក ICT
         </div>
     </footer>
 
@@ -239,10 +317,10 @@
         });
 
         // 🌟 Security Headers Updated
-        const SUPABASE_URL = "https://bcezphbxnimyhtylkvrx.supabase.co"; 
-        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjZXpwaGJ4bmlteWh0eWxrdnJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTA2ODYsImV4cCI6MjA4ODQ2NjY4Nn0.lFzwMvdmyRXfWq1ZbJVoM6EwkLeJXXuoVGoHGjukRQc"; 
-        const headers = { 
-            'apikey': SUPABASE_ANON_KEY, 
+        const SUPABASE_URL = "https://bcezphbxnimyhtylkvrx.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjZXpwaGJ4bmlteWh0eWxrdnJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTA2ODYsImV4cCI6MjA4ODQ2NjY4Nn0.lFzwMvdmyRXfWq1ZbJVoM6EwkLeJXXuoVGoHGjukRQc";
+        const headers = {
+            'apikey': SUPABASE_ANON_KEY,
             'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
             'Content-Type': 'application/json'
         };
@@ -260,7 +338,7 @@
             try {
                 if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split(/[?#]/)[0];
                 else if (url.includes('youtube.com/watch')) videoId = new URL(url).searchParams.get('v');
-                else if (url.includes('youtube.com/embed/')) return url; 
+                else if (url.includes('youtube.com/embed/')) return url;
             } catch (e) { console.error("Invalid URL format"); }
             return videoId ? `https://www.youtube.com/embed/${videoId}` : '';
         }
@@ -290,7 +368,7 @@
                 let contentRes = await fetch(`${SUPABASE_URL}/rest/v1/home_content?select=*`, { headers });
                 if(!contentRes.ok) throw new Error("Blocked by RLS");
                 let contentData = await contentRes.json();
-                
+
                 contentData.forEach(item => {
                     let linkToArticle = `article.html?id=${item.section_id}`;
 
@@ -314,8 +392,8 @@
                         document.getElementById('video-frame').src = parseYouTubeUrl(item.media_url) || '';
                     }
                 });
-            } catch(e) { 
-                console.error("Data Load Error:", e); 
+            } catch(e) {
+                console.error("Data Load Error:", e);
                 document.getElementById('hero-title').textContent = "មិនអាចភ្ជាប់ទៅកាន់ប្រព័ន្ធទិន្នន័យបានទេ";
                 document.getElementById('hero-desc').textContent = "សូមប្រាកដថាអ្នកបាន Run កូដ RLS Policy នៅក្នុង Supabase។";
             }
